@@ -5,3 +5,5 @@ __pycache__/
 *.pyc
 *.inspect.ndjson
 data/update_log.jsonl
+~$*
+.DS_Store
