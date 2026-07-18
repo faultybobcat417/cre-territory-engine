@@ -1,0 +1,232 @@
+# Daily operator settings. Values under scoring_weights should be changed only after review.
+date: "2026-07-18"
+run_time_local: "08:00:00-04:00"
+representative: "Southern Ontario Demo Rep"
+snapshot_path: "data/snapshot_demo.csv"
+roads_path: "data/roads_demo.csv"
+feedback_path: "data/feedback_log.csv"
+update_log_path: "data/update_log.jsonl"
+
+start_location:
+  name: "Mississauga City Hall"
+  lat: 43.5890
+  lon: -79.6441
+
+municipalities:
+  - "Mississauga"
+  - "Brampton"
+max_travel_radius_km: 25.0
+asset_classes:
+  - "industrial/warehouse"
+  - "retail"
+  - "office"
+  - "food_service"
+  - "medical"
+  - "services"
+  - "other_commercial"
+opportunity_types:
+  - "buyer"
+  - "seller"
+  - "investor"
+  - "leasing"
+number_of_recommendations: 10
+previously_visited: []
+excluded_businesses: []
+excluded_osm_ids: []
+excluded_industries: []
+minimum_confidence: 0.42
+require_complete_street_address: true
+
+freshness:
+  maximum_snapshot_age_days: 365
+  fail_on_stale_snapshot: false
+  half_life_days:
+    source_snapshot: 365
+    osm_element_edit: 180
+
+geography:
+  density_radius_km: 1.5
+  anchor_decay_km: 2.0
+  road_decay_km: 1.2
+  cluster_target_size: 55
+  cluster_start_penalty_per_km: 0.16
+  driving_distance_multiplier: 1.25
+  average_driving_speed_kmh: 32.0
+  dwell_minutes_per_stop: 18.0
+
+scoring_weights:
+  probability_floor: 0.02
+  probability_ceiling: 0.95
+  need_base_multiplier: 0.68
+  need_signal_multiplier: 0.64
+  reach_base_multiplier: 0.72
+  reach_density_weight: 0.18
+  reach_accessibility_weight: 0.16
+  reach_saturation_weight: 0.08
+  urgency_recent_weight: 0.12
+  urgency_imbalance_weight: 0.10
+  priority_scale: 100.0
+  travel_penalty_per_km: 0.22
+  agreement_margin_weight: 0.45
+  agreement_signal_weight: 0.55
+
+confidence_weights:
+  agreement: 0.35
+  freshness: 0.30
+  reliability: 0.25
+  coverage: 0.10
+confidence_bands:
+  high: 0.80
+  medium: 0.55
+
+# Profiles sum to 1.0. need_prior is the category×engine prior's direct contribution.
+engine_signal_weights:
+  buyer:
+    need_prior: 0.42
+    density: 0.09
+    corridor_access: 0.13
+    property_mix_imbalance: 0.08
+    anchor_proximity: 0.08
+    low_competitive_saturation: 0.12
+    recent_edit_proxy: 0.08
+  seller:
+    need_prior: 0.44
+    density: 0.10
+    corridor_access: 0.08
+    property_mix_imbalance: 0.13
+    anchor_proximity: 0.05
+    low_competitive_saturation: 0.08
+    recent_edit_proxy: 0.12
+  investor:
+    need_prior: 0.36
+    density: 0.16
+    corridor_access: 0.10
+    property_mix_imbalance: 0.10
+    anchor_proximity: 0.16
+    low_competitive_saturation: 0.07
+    recent_edit_proxy: 0.05
+  leasing_landlord:
+    need_prior: 0.40
+    density: 0.13
+    corridor_access: 0.08
+    property_mix_imbalance: 0.13
+    anchor_proximity: 0.09
+    low_competitive_saturation: 0.08
+    recent_edit_proxy: 0.09
+  leasing_tenant:
+    need_prior: 0.43
+    density: 0.10
+    corridor_access: 0.14
+    property_mix_imbalance: 0.06
+    anchor_proximity: 0.08
+    low_competitive_saturation: 0.11
+    recent_edit_proxy: 0.08
+
+category_priors:
+  industrial/warehouse:
+    reach: 0.66
+    mandate_value: 0.95
+    buyer: 0.34
+    seller: 0.31
+    investor: 0.38
+    leasing_landlord: 0.42
+    leasing_tenant: 0.58
+  retail:
+    reach: 0.62
+    mandate_value: 0.58
+    buyer: 0.20
+    seller: 0.22
+    investor: 0.29
+    leasing_landlord: 0.45
+    leasing_tenant: 0.50
+  office:
+    reach: 0.57
+    mandate_value: 0.70
+    buyer: 0.22
+    seller: 0.24
+    investor: 0.31
+    leasing_landlord: 0.49
+    leasing_tenant: 0.53
+  food_service:
+    reach: 0.68
+    mandate_value: 0.48
+    buyer: 0.16
+    seller: 0.18
+    investor: 0.24
+    leasing_landlord: 0.42
+    leasing_tenant: 0.55
+  medical:
+    reach: 0.54
+    mandate_value: 0.76
+    buyer: 0.29
+    seller: 0.21
+    investor: 0.28
+    leasing_landlord: 0.37
+    leasing_tenant: 0.57
+  services:
+    reach: 0.61
+    mandate_value: 0.52
+    buyer: 0.19
+    seller: 0.20
+    investor: 0.24
+    leasing_landlord: 0.38
+    leasing_tenant: 0.47
+  other_commercial:
+    reach: 0.48
+    mandate_value: 0.50
+    buyer: 0.18
+    seller: 0.19
+    investor: 0.23
+    leasing_landlord: 0.34
+    leasing_tenant: 0.40
+
+feedback_learning:
+  minimum_samples: 3
+  beta_prior_strength: 8.0
+  maximum_prior_delta: 0.04
+  visited_cooldown_days: 30
+  incorrect_exclusion_threshold: 2
+  accepted_evidence_status:
+    - "FIELD_OBSERVED"
+
+sales_playbook:
+  timing:
+    industrial/warehouse: "09:30–11:30, after receiving activity begins"
+    retail: "10:00–11:30 or 14:00–16:00, outside peak trade"
+    office: "09:30–11:30, when an office manager is likely present"
+    food_service: "14:00–16:00, between lunch and dinner service"
+    medical: "13:30–15:30, avoiding opening and closing periods"
+    services: "10:00–11:30 or 14:00–16:00"
+    other_commercial: "10:00–11:30 or 14:00–16:00"
+  buyer:
+    conversation_angle: "Ask whether ownership, expansion, or a strategic acquisition is being considered within 12–24 months."
+    field_instruction: "Request the owner or property decision-maker; confirm preferred asset class, geography, budget range, and timing."
+  seller:
+    conversation_angle: "Explore ownership horizon, succession, refinancing pressure, and whether a confidential value opinion would be useful."
+    field_instruction: "Ask for the owner; offer a no-obligation market-value discussion and capture tenure, motivation, and decision timeline."
+  investor:
+    conversation_angle: "Discuss acquisition criteria, yield expectations, portfolio gaps, and appetite for nearby commercial assets."
+    field_instruction: "Identify the investment decision-maker and record target return, lot or building size, capital range, and hold period."
+  leasing_landlord:
+    conversation_angle: "Investigate upcoming vacancy, renewal exposure, tenant mix, and whether landlord representation could reduce downtime."
+    field_instruction: "Ask who controls leasing; verify current occupancy, expiries in the next 18 months, and desired tenant profile."
+  leasing_tenant:
+    conversation_angle: "Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans."
+    field_instruction: "Request the lease decision-maker; capture expiry date, current square footage, pain points, headcount trend, and search timing."
+
+validation_simulation:
+  label: "SIMULATED"
+  random_seed: 20260718
+  decision_maker_intercept: 0.12
+  decision_maker_reach_multiplier: 0.74
+  conversation_given_reach: 0.58
+  lead_given_conversation_intercept: 0.05
+  lead_need_multiplier: 0.38
+  pipeline_value_scale_cad: 180000.0
+  distance_cost_per_km_cad: 1.0
+  fixed_rule_density_weight: 0.45
+  fixed_rule_access_weight: 0.25
+  fixed_rule_value_weight: 0.30
+  fixed_rule_travel_penalty: 0.01
+
+seed: 20260718

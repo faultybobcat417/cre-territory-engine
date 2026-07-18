@@ -1,0 +1,31 @@
+{
+  "accepted_mirror": "https://overpass-api.de/api/interpreter",
+  "bounds": [
+    42.5,
+    44.5,
+    -81.5,
+    -78.5
+  ],
+  "categories": {
+    "food_service": 2382,
+    "industrial/warehouse": 27,
+    "medical": 521,
+    "office": 819,
+    "retail": 4511,
+    "services": 82
+  },
+  "complete_address_pct": 34.9,
+  "complete_address_rows": 2911,
+  "demo_path": "data/snapshot_demo.csv",
+  "duplicate_osm_ids": 0,
+  "fetched_at": "2026-07-18T19:34:13+00:00",
+  "municipalities": {
+    "Brampton": 2548,
+    "Mississauga": 5794
+  },
+  "null_names": 0,
+  "road_rows": 4522,
+  "rows": 8342,
+  "snapshot_path": "data/snapshot_2026-07-18.csv",
+  "snapshot_sha256": "5e336fbeaf3ceff8d8fec2a4f2f81a46505a8792cee9baec1e776834e8e1cfd5"
+}

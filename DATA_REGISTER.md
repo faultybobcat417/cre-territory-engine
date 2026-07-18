@@ -1,0 +1,16 @@
+# Data and Source Register
+
+| Source | Contribution | Refresh | Coverage | Reliability and limitations | Licence/access | Failure behaviour |
+|---|---|---|---|---|---|---|
+| OpenStreetMap via Overpass | Named commercial POIs, categories, coordinates, address tags, OSM identifiers, edit timestamps, anchors | Online maintenance refresh; offline daily snapshot | 5,794 Mississauga + 2,548 Brampton records fetched 2026-07-18 | Broad public coverage; volunteer-maintained; addresses and classification vary; no ownership, lease, vacancy, financial, or decision-maker facts; edit timestamp is not a business event | ODbL; data © OpenStreetMap contributors; source URL retained per row | Three mirrors tried in order. A refresh is rejected below 500 rows, when either requested municipality is empty, or on identity/coordinate checks. Existing verified demo snapshot remains the offline fallback. |
+| OpenStreetMap major-road ways via Overpass | 4,522 named motorway/trunk/primary/secondary way centres for a road-access proxy | With source refresh | Mississauga and Brampton | Way centroid distance is not driveway access or travel time; road construction and traffic absent | ODbL; same attribution | Signal is zeroed and declared degraded if unavailable; ranking continues. |
+| Representative feedback CSV | Visits, reach, conversations, interest, discovered opportunity, follow-up, appointments, leads, incorrect flags, failure reasons, notes | After field activity | Only recorded recommendations | Self-reported, selected-sample, and rep-dependent; rehearsal rows must be labelled | Firm-controlled local operational data | Missing feedback leaves configured priors unchanged. Recent-visit and repeated-incorrect suppressions are skipped when no records exist. |
+| Mississauga ArcGIS open-data catalog | Optional source-discovery attempt for licences/permits | Maintenance review | Mississauga catalog | Catalog was reachable and contained related keywords, but no stable location-level feed suitable for this run was established | City portal terms apply if later ingested | Not ingested; attempt/status recorded in `data/source_log.md`; never blocks offline run. |
+| Brampton ArcGIS open-data catalog | Optional source-discovery attempt for licences/permits | Maintenance review | Brampton catalog | Catalog was reachable and contained permit references, but no suitable direct enrichment was established | City portal terms apply if later ingested | Not ingested; attempt/status recorded; never blocks offline run. |
+| Listings/vacancy/ownership data | No contribution in this prototype | Not applicable | Not available | Absence materially limits intent and value confidence | No paid source or credentials used | Explicitly disclosed in every recommendation and manifest. |
+
+## Snapshot receipt
+
+`data/snapshot_receipt.json` records 8,342 rows, 2,911 complete street addresses, zero duplicate OSM identifiers, zero null names, Southern Ontario bounds, category/municipality counts, accepted mirror, fetch timestamp, and SHA-256. `data/source_log.md` preserves failed and successful attempts, including the initial ambiguous-area rejection.
+
+The offline map includes the required `© OpenStreetMap contributors` attribution. The snapshot retains direct `openstreetmap.org/<type>/<id>` references for audit and field correction.
