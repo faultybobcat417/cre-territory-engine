@@ -29,3 +29,5 @@
 - With all opportunity families enabled, every default-run winner is Leasing — Tenant because of the configured priors and the selected industrial/office corridor. This is disclosed concentration, not a forced quota; choosing a specific `opportunity_types` family makes that family's best engine operative and is acceptance-tested.
 
 These limits are visible in recommendation warnings, the run manifest, registers, validation statement, and operator guide.
+
+- Mississauga major-road data: fetch failed across all Overpass mirrors during snapshot build (see data/source_log.md); roads_demo.csv therefore holds Brampton roads only. The corridor-access signal is degraded for Mississauga candidates; it degrades uniformly so ranking order is preserved, but "nearest major road" distances are not meaningful in this snapshot. Fix: re-run fetch_data.py when Overpass is responsive.
