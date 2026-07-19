@@ -6,14 +6,15 @@ SYSTEM_PYTHON=$(command -v python3 || true)
 BUNDLED_PYTHON="${CODEX_PRIMARY_PYTHON:-$HOME/.cache/codex-runtimes/codex-primary-runtime/dependencies/python/bin/python3}"
 if [ -x "$PROJECT_DIR/.venv/bin/python" ]; then
   PYTHON="$PROJECT_DIR/.venv/bin/python"
-elif [ -n "$SYSTEM_PYTHON" ] && "$SYSTEM_PYTHON" -c 'import sys; raise SystemExit(sys.version_info < (3, 11))'; then
+elif [ -x "$BUNDLED_PYTHON" ]; then
+  # Prefer the tested Codex Python 3.12 runtime over newer host interpreters
+  # that may not have wheels for the pinned scientific stack.
+  PYTHON="$BUNDLED_PYTHON"
+elif [ -n "$SYSTEM_PYTHON" ] && "$SYSTEM_PYTHON" -c 'import sys; raise SystemExit(not ((3, 11) <= sys.version_info[:2] < (3, 14)))'; then
   PYTHON="$SYSTEM_PYTHON"
 else
-  if [ ! -x "$BUNDLED_PYTHON" ]; then
-    echo "Python 3.11+ was not found. Install it or run this project inside Codex." >&2
-    exit 1
-  fi
-  PYTHON="$BUNDLED_PYTHON"
+  echo "Python 3.11–3.13 was not found. Install it or run this project inside Codex." >&2
+  exit 1
 fi
 
 if [ ! -x "$PROJECT_DIR/.venv/bin/python" ]; then

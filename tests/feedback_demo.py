@@ -17,7 +17,7 @@ from engine import FEEDBACK_COLUMNS, execute_engine, load_config
 
 
 audit = pd.read_csv("outputs/2026-07-18/audit_candidates.csv")
-target = audit[audit["category"].eq("industrial/warehouse")].iloc[0]
+target = audit.sort_values("route_position").iloc[0]
 with tempfile.TemporaryDirectory() as temp:
     temp_path = Path(temp)
     config = load_config("config.yaml")
@@ -51,7 +51,7 @@ with tempfile.TemporaryDirectory() as temp:
             "--follow-up-required",
             "true",
             "--appointment-booked",
-            "true",
+            "false",
             "--lead-created",
             "true",
             "--incorrect-recommendation",

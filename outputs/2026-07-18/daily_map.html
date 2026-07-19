@@ -688,7 +688,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_97cbd18c66b6c3de3ba4a2754b9bcda9 {
+                #map_471ebf5cc1823ba1681a1baf95f76749 {
                     position: relative;
                     width: 100.0%;
                     height: 100.0%;
@@ -698,45 +698,113 @@ svg.leaflet-image-layer.leaflet-interactive path {
                 .leaflet-container { font-size: 1rem; }
             </style>
 
+
+                    <style>
+                        .foliumtooltip {
+
+                        }
+                       .foliumtooltip table{
+                            margin: auto;
+                        }
+                        .foliumtooltip tr{
+                            text-align: left;
+                        }
+                        .foliumtooltip th{
+                            padding: 2px; padding-right: 8px;
+                        }
+                    </style>
+
 </head>
 <body>
 
     <div style="position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:9999;background:#0f2942;color:white;padding:10px 16px;border-radius:6px;font:600 16px Arial;box-shadow:0 2px 8px #0004">Southern Ontario Demo Rep — 2026-07-18 CRE field route</div>
     <div style="position:fixed;bottom:8px;left:8px;z-index:9999;background:white;padding:6px 9px;border:1px solid #cbd5e1;border-radius:4px;font:11px Arial">Offline geometry view — no basemap tiles. Data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL.</div>
 
-            <div class="folium-map" id="map_97cbd18c66b6c3de3ba4a2754b9bcda9" ></div>
+            <div class="folium-map" id="map_471ebf5cc1823ba1681a1baf95f76749" ></div>
 
 </body>
 <script>
 
 
-            var map_97cbd18c66b6c3de3ba4a2754b9bcda9 = L.map(
-                "map_97cbd18c66b6c3de3ba4a2754b9bcda9",
+            var map_471ebf5cc1823ba1681a1baf95f76749 = L.map(
+                "map_471ebf5cc1823ba1681a1baf95f76749",
                 {
-                    center: [43.63085588, -79.63769322],
+                    center: [43.55316104, -79.58392391000001],
                     crs: L.CRS.EPSG3857,
                     zoom: 13,
                     zoomControl: true,
                     preferCanvas: true,
                 }
             );
-            L.control.scale().addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            L.control.scale().addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
 
 
 
-            var marker_f5c92cc228611c55f1493baf40b7a1f7 = L.marker(
+        function geo_json_d0c507892d89326b5fbb49b7c1c1384a_styler(feature) {
+            switch(feature.properties.representative) {
+                default:
+                    return {"color": "#475569", "fillColor": "#94a3b8", "fillOpacity": 0.12, "weight": 2};
+            }
+        }
+
+        function geo_json_d0c507892d89326b5fbb49b7c1c1384a_onEachFeature(feature, layer) {
+            layer.on({
+            });
+        };
+        var geo_json_d0c507892d89326b5fbb49b7c1c1384a = L.geoJson(null, {
+                onEachFeature: geo_json_d0c507892d89326b5fbb49b7c1c1384a_onEachFeature,
+
+                style: geo_json_d0c507892d89326b5fbb49b7c1c1384a_styler,
+        });
+
+        function geo_json_d0c507892d89326b5fbb49b7c1c1384a_add (data) {
+            geo_json_d0c507892d89326b5fbb49b7c1c1384a
+                .addData(data);
+        }
+            geo_json_d0c507892d89326b5fbb49b7c1c1384a_add({"features": [{"geometry": {"coordinates": [[[-79.7393034, 43.555492699999995], [-79.6404729, 43.555492699999995], [-79.6404729, 43.667415500000004], [-79.7393034, 43.667415500000004], [-79.7393034, 43.555492699999995]]], "type": "Polygon"}, "properties": {"candidate_count": 25, "representative": "Rep 1"}, "type": "Feature"}, {"geometry": {"coordinates": [[[-79.6444125, 43.5475992], [-79.581213, 43.5475992], [-79.581213, 43.6047926], [-79.6444125, 43.6047926], [-79.6444125, 43.5475992]]], "type": "Polygon"}, "properties": {"candidate_count": 25, "representative": "Rep 2"}, "type": "Feature"}], "type": "FeatureCollection"});
+
+
+
+    geo_json_d0c507892d89326b5fbb49b7c1c1384a.bindTooltip(
+    function(layer){
+    let div = L.DomUtil.create('div');
+
+    let handleObject = feature=>typeof(feature)=='object' ? JSON.stringify(feature) : feature;
+    let fields = ["representative", "candidate_count"];
+    let aliases = ["representative", "candidate_count"];
+    let table = '<table>' +
+        String(
+        fields.map(
+        (v,i)=>
+        `<tr>
+            <th>${aliases[i]}</th>
+
+            <td>${handleObject(layer.feature.properties[v])}</td>
+        </tr>`).join(''))
+    +'</table>';
+    div.innerHTML=table;
+
+    return div
+    }
+    ,{"className": "foliumtooltip", "sticky": true});
+
+
+            geo_json_d0c507892d89326b5fbb49b7c1c1384a.addTo(map_471ebf5cc1823ba1681a1baf95f76749);
+
+
+            var marker_8d38d82d70687bc9b3b763d61d4313be = L.marker(
                 [43.589, -79.6441],
                 {}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            var div_icon_8490a9df5319b122007662e58d06a987 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#111827;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003eS\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
-            marker_f5c92cc228611c55f1493baf40b7a1f7.setIcon(div_icon_8490a9df5319b122007662e58d06a987);
+            var div_icon_65b1596953916471d478c01a80a559f4 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#111827;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003eS\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
+            marker_8d38d82d70687bc9b3b763d61d4313be.setIcon(div_icon_65b1596953916471d478c01a80a559f4);
 
 
-            marker_f5c92cc228611c55f1493baf40b7a1f7.bindTooltip(
+            marker_8d38d82d70687bc9b3b763d61d4313be.bindTooltip(
                 `<div>
                      Start: Mississauga City Hall
                  </div>`,
@@ -744,344 +812,344 @@ svg.leaflet-image-layer.leaflet-interactive path {
             );
 
 
-            var marker_60004e9171a969bc4bccd48d76b52a14 = L.marker(
-                [43.6256361, -79.6296694],
+            var marker_7e1b053c1ceef0d65e76257f96ff91f0 = L.marker(
+                [43.555436, -79.583213],
                 {}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            var div_icon_f54d710a847b6fe4dd105ff95d74b9b6 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e1\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
-            marker_60004e9171a969bc4bccd48d76b52a14.setIcon(div_icon_f54d710a847b6fe4dd105ff95d74b9b6);
+            var div_icon_1f2df02c1d9a637adb471a6eb14e63fb = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#d97706;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e1\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
+            marker_7e1b053c1ceef0d65e76257f96ff91f0.setIcon(div_icon_1f2df02c1d9a637adb471a6eb14e63fb);
 
 
-        var popup_523ebc50ac80d1b4c4ff2abbc5377ecd = L.popup({"maxWidth": 380});
-
-
-
-                var html_5653fc4a32be6bd9ff01ff5942f2e977 = $(`<div id="html_5653fc4a32be6bd9ff01ff5942f2e977" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>The Granite Spot Ltd.</b><br>Unit #11, 4890 Tomken Road, Mississauga, ON, L4W 1J8<br><b>Leasing — Tenant</b> · score 19.17<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/node/5010933312'>Open OSM source record</a></div></div>`)[0];
-                popup_523ebc50ac80d1b4c4ff2abbc5377ecd.setContent(html_5653fc4a32be6bd9ff01ff5942f2e977);
+        var popup_cdb251a0911b936300145d2f15eb9c2b = L.popup({"maxWidth": 380});
 
 
 
-        marker_60004e9171a969bc4bccd48d76b52a14.bindPopup(popup_523ebc50ac80d1b4c4ff2abbc5377ecd)
+                var html_c9d587ce9b2f12d9268f32119d31a36a = $(`<div id="html_c9d587ce9b2f12d9268f32119d31a36a" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Deeth &amp; Co. LLP Chartered Accountants</b><br>89 High Street East, Mississauga, ON<br><b>Leasing — Landlord</b> · score 73.20<hr>Investigate upcoming vacancy, renewal exposure, tenant mix, and whether landlord representation could reduce downtime.<br><br><a href='https://www.openstreetmap.org/node/1352969238'>Open OSM source record</a><br><b>Saved note:</b> None</div></div>`)[0];
+                popup_cdb251a0911b936300145d2f15eb9c2b.setContent(html_c9d587ce9b2f12d9268f32119d31a36a);
+
+
+
+        marker_7e1b053c1ceef0d65e76257f96ff91f0.bindPopup(popup_cdb251a0911b936300145d2f15eb9c2b)
         ;
 
 
 
 
-            marker_60004e9171a969bc4bccd48d76b52a14.bindTooltip(
+            marker_7e1b053c1ceef0d65e76257f96ff91f0.bindTooltip(
                 `<div>
-                     1. The Granite Spot Ltd. — Leasing — Tenant
+                     1. Deeth & Co. LLP Chartered Accountants — Leasing — Landlord
                  </div>`,
                 {"sticky": true}
             );
 
 
-            var marker_e7bd9bc706635af70877c2eae6d73e67 = L.marker(
-                [43.6253958, -79.6340424],
+            var marker_36e2edc966c830b1fa210af03f1bf9e7 = L.marker(
+                [43.554219, -79.5832],
                 {}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            var div_icon_72b22b838e378556d323fa29d4b88911 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e2\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
-            marker_e7bd9bc706635af70877c2eae6d73e67.setIcon(div_icon_72b22b838e378556d323fa29d4b88911);
+            var div_icon_01eeac4b95e19815451170da87d19570 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#2563eb;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e2\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
+            marker_36e2edc966c830b1fa210af03f1bf9e7.setIcon(div_icon_01eeac4b95e19815451170da87d19570);
 
 
-        var popup_b1f4257ec84243e2b28cb80d25bd0fca = L.popup({"maxWidth": 380});
-
-
-
-                var html_a0dcc571399486650df107ff9c707d2e = $(`<div id="html_a0dcc571399486650df107ff9c707d2e" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Eland</b><br>5040 Timberlea Boulevard, Mississauga, ON, L4W 2S5<br><b>Leasing — Tenant</b> · score 34.11<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/way/34550609'>Open OSM source record</a></div></div>`)[0];
-                popup_b1f4257ec84243e2b28cb80d25bd0fca.setContent(html_a0dcc571399486650df107ff9c707d2e);
+        var popup_685e9b017c7b9d0919c5669edf58c9bd = L.popup({"maxWidth": 380});
 
 
 
-        marker_e7bd9bc706635af70877c2eae6d73e67.bindPopup(popup_b1f4257ec84243e2b28cb80d25bd0fca)
+                var html_1c0b421865a80471fc1c0c550f39d237 = $(`<div id="html_1c0b421865a80471fc1c0c550f39d237" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Credit River Dental Centre</b><br>Unit 3, 114 Lakeshore Road East, Mississauga, ON<br><b>Buyer</b> · score 70.33<hr>Ask whether ownership, expansion, or a strategic acquisition is being considered within 12–24 months.<br><br><a href='https://www.openstreetmap.org/node/1352953804'>Open OSM source record</a><br><b>Saved note:</b> None</div></div>`)[0];
+                popup_685e9b017c7b9d0919c5669edf58c9bd.setContent(html_1c0b421865a80471fc1c0c550f39d237);
+
+
+
+        marker_36e2edc966c830b1fa210af03f1bf9e7.bindPopup(popup_685e9b017c7b9d0919c5669edf58c9bd)
         ;
 
 
 
 
-            marker_e7bd9bc706635af70877c2eae6d73e67.bindTooltip(
+            marker_36e2edc966c830b1fa210af03f1bf9e7.bindTooltip(
                 `<div>
-                     2. Eland — Leasing — Tenant
+                     2. Credit River Dental Centre — Buyer
                  </div>`,
                 {"sticky": true}
             );
 
 
-            var marker_6ffdaf65ccd28ebe7f7eb2a3640146a1 = L.marker(
-                [43.6255645, -79.6383605],
+            var marker_7fdb2c49c97e1d9a89612d286c77e59e = L.marker(
+                [43.5539023, -79.5829156],
                 {}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            var div_icon_780efdc1ba0ad74eccab2b6f26eb36cc = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e3\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
-            marker_6ffdaf65ccd28ebe7f7eb2a3640146a1.setIcon(div_icon_780efdc1ba0ad74eccab2b6f26eb36cc);
+            var div_icon_622b63c3a7d46daa5e2b30f7cbb255f6 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#2563eb;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e3\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
+            marker_7fdb2c49c97e1d9a89612d286c77e59e.setIcon(div_icon_622b63c3a7d46daa5e2b30f7cbb255f6);
 
 
-        var popup_37fd5ca80a13286d9ff809154c880bde = L.popup({"maxWidth": 380});
-
-
-
-                var html_e52955a07f7612df5245579804f76a9d = $(`<div id="html_e52955a07f7612df5245579804f76a9d" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Simgo</b><br>5122 Timberlea Boulevard, Mississauga, ON, L4W 2S5<br><b>Leasing — Tenant</b> · score 33.64<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/way/34550599'>Open OSM source record</a></div></div>`)[0];
-                popup_37fd5ca80a13286d9ff809154c880bde.setContent(html_e52955a07f7612df5245579804f76a9d);
+        var popup_15d0a0d96b3069ad96c751de4f574e59 = L.popup({"maxWidth": 380});
 
 
 
-        marker_6ffdaf65ccd28ebe7f7eb2a3640146a1.bindPopup(popup_37fd5ca80a13286d9ff809154c880bde)
+                var html_508191f66cc9792117afa51d9d859063 = $(`<div id="html_508191f66cc9792117afa51d9d859063" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Dentistry in the Village</b><br>115 Lakeshore Road East, Mississauga, ON<br><b>Buyer</b> · score 70.44<hr>Ask whether ownership, expansion, or a strategic acquisition is being considered within 12–24 months.<br><br><a href='https://www.openstreetmap.org/node/1818454074'>Open OSM source record</a><br><b>Saved note:</b> None</div></div>`)[0];
+                popup_15d0a0d96b3069ad96c751de4f574e59.setContent(html_508191f66cc9792117afa51d9d859063);
+
+
+
+        marker_7fdb2c49c97e1d9a89612d286c77e59e.bindPopup(popup_15d0a0d96b3069ad96c751de4f574e59)
         ;
 
 
 
 
-            marker_6ffdaf65ccd28ebe7f7eb2a3640146a1.bindTooltip(
+            marker_7fdb2c49c97e1d9a89612d286c77e59e.bindTooltip(
                 `<div>
-                     3. Simgo — Leasing — Tenant
+                     3. Dentistry in the Village — Buyer
                  </div>`,
                 {"sticky": true}
             );
 
 
-            var marker_a46a8143f4e35b49b5f16bf2d75a14df = L.marker(
-                [43.6266261, -79.6403624],
+            var marker_c4cab1275cdcba5a342bea731109a887 = L.marker(
+                [43.5534387, -79.5833708],
                 {}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            var div_icon_55dbec74c0c60be2966ab01181732211 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e4\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
-            marker_a46a8143f4e35b49b5f16bf2d75a14df.setIcon(div_icon_55dbec74c0c60be2966ab01181732211);
+            var div_icon_35fee289cff91168c6892bab2f48b043 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#d97706;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e4\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
+            marker_c4cab1275cdcba5a342bea731109a887.setIcon(div_icon_35fee289cff91168c6892bab2f48b043);
 
 
-        var popup_624ceec28a6cd5e17d600e68ef5497c6 = L.popup({"maxWidth": 380});
-
-
-
-                var html_4838167c123f239bf68b3b8e53511995 = $(`<div id="html_4838167c123f239bf68b3b8e53511995" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Redmond Williams Distributing</b><br>5190 Timberlea Boulevard, Mississauga, ON, L4W 2S5<br><b>Leasing — Tenant</b> · score 33.51<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/way/34550591'>Open OSM source record</a></div></div>`)[0];
-                popup_624ceec28a6cd5e17d600e68ef5497c6.setContent(html_4838167c123f239bf68b3b8e53511995);
+        var popup_2e052b5fb53ac41c1558b4e2b7119ecf = L.popup({"maxWidth": 380});
 
 
 
-        marker_a46a8143f4e35b49b5f16bf2d75a14df.bindPopup(popup_624ceec28a6cd5e17d600e68ef5497c6)
+                var html_7e6a1c9894eec2c8c8708f5eff146740 = $(`<div id="html_7e6a1c9894eec2c8c8708f5eff146740" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Royal LePage</b><br>103 Lakeshore Road East, Mississauga, ON<br><b>Leasing — Landlord</b> · score 71.56<hr>Investigate upcoming vacancy, renewal exposure, tenant mix, and whether landlord representation could reduce downtime.<br><br><a href='https://www.openstreetmap.org/node/1818454155'>Open OSM source record</a><br><b>Saved note:</b> None</div></div>`)[0];
+                popup_2e052b5fb53ac41c1558b4e2b7119ecf.setContent(html_7e6a1c9894eec2c8c8708f5eff146740);
+
+
+
+        marker_c4cab1275cdcba5a342bea731109a887.bindPopup(popup_2e052b5fb53ac41c1558b4e2b7119ecf)
         ;
 
 
 
 
-            marker_a46a8143f4e35b49b5f16bf2d75a14df.bindTooltip(
+            marker_c4cab1275cdcba5a342bea731109a887.bindTooltip(
                 `<div>
-                     4. Redmond Williams Distributing — Leasing — Tenant
+                     4. Royal LePage — Leasing — Landlord
                  </div>`,
                 {"sticky": true}
             );
 
 
-            var marker_d06b6b8c13e077817e7b9126f51991f5 = L.marker(
-                [43.6270624, -79.6408304],
+            var marker_0945bf6ac3900683c483e54b0ac0fe9c = L.marker(
+                [43.5535429, -79.5838775],
                 {}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            var div_icon_89bb116519f145f4a161f63197ad6013 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e5\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
-            marker_d06b6b8c13e077817e7b9126f51991f5.setIcon(div_icon_89bb116519f145f4a161f63197ad6013);
+            var div_icon_537e2da6bc8041f79f3ae752fe898c87 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#d97706;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e5\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
+            marker_0945bf6ac3900683c483e54b0ac0fe9c.setIcon(div_icon_537e2da6bc8041f79f3ae752fe898c87);
 
 
-        var popup_72f3861bff0febc112cbb4254a185eba = L.popup({"maxWidth": 380});
-
-
-
-                var html_36a5fffa7c61d55810cc927833687044 = $(`<div id="html_36a5fffa7c61d55810cc927833687044" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Mizuno Canada</b><br>5206 Timberlea Boulevard, Mississauga, ON, L4W 2S5<br><b>Leasing — Tenant</b> · score 33.45<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/way/34550590'>Open OSM source record</a></div></div>`)[0];
-                popup_72f3861bff0febc112cbb4254a185eba.setContent(html_36a5fffa7c61d55810cc927833687044);
+        var popup_90c081035af9d5a4bde9c20b50dcba5a = L.popup({"maxWidth": 380});
 
 
 
-        marker_d06b6b8c13e077817e7b9126f51991f5.bindPopup(popup_72f3861bff0febc112cbb4254a185eba)
+                var html_053e12159f514a3360492aaf5ec35b8f = $(`<div id="html_053e12159f514a3360492aaf5ec35b8f" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Vrtupay</b><br>102 Lakeshore Road East, Mississauga, ON<br><b>Leasing — Landlord</b> · score 71.64<hr>Investigate upcoming vacancy, renewal exposure, tenant mix, and whether landlord representation could reduce downtime.<br><br><a href='https://www.openstreetmap.org/node/12960201506'>Open OSM source record</a><br><b>Saved note:</b> None</div></div>`)[0];
+                popup_90c081035af9d5a4bde9c20b50dcba5a.setContent(html_053e12159f514a3360492aaf5ec35b8f);
+
+
+
+        marker_0945bf6ac3900683c483e54b0ac0fe9c.bindPopup(popup_90c081035af9d5a4bde9c20b50dcba5a)
         ;
 
 
 
 
-            marker_d06b6b8c13e077817e7b9126f51991f5.bindTooltip(
+            marker_0945bf6ac3900683c483e54b0ac0fe9c.bindTooltip(
                 `<div>
-                     5. Mizuno Canada — Leasing — Tenant
+                     5. Vrtupay — Leasing — Landlord
                  </div>`,
                 {"sticky": true}
             );
 
 
-            var marker_2491a3cdc9e4b128b1d047c3e4dd1cf1 = L.marker(
-                [43.6275455, -79.6413003],
+            var marker_d6db492d7c4630395a8fa7b29ebae46d = L.marker(
+                [43.5530584, -79.583766],
                 {}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            var div_icon_409a19231279fdaaf705e127ce98f4dc = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e6\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
-            marker_2491a3cdc9e4b128b1d047c3e4dd1cf1.setIcon(div_icon_409a19231279fdaaf705e127ce98f4dc);
+            var div_icon_5fdd9e9338a788409b8a51512579abe7 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e6\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
+            marker_d6db492d7c4630395a8fa7b29ebae46d.setIcon(div_icon_5fdd9e9338a788409b8a51512579abe7);
 
 
-        var popup_73ef9b73c5d6ad101ee62accc6dc8136 = L.popup({"maxWidth": 380});
-
-
-
-                var html_32f906c364693b86a7229679ad18d6d7 = $(`<div id="html_32f906c364693b86a7229679ad18d6d7" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>JM Die</b><br>5226 Timberlea Boulevard, Mississauga, ON, L4W 2S5<br><b>Leasing — Tenant</b> · score 33.39<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/way/34550586'>Open OSM source record</a></div></div>`)[0];
-                popup_73ef9b73c5d6ad101ee62accc6dc8136.setContent(html_32f906c364693b86a7229679ad18d6d7);
+        var popup_2981504b2f810747166ef8d21ba148d1 = L.popup({"maxWidth": 380});
 
 
 
-        marker_2491a3cdc9e4b128b1d047c3e4dd1cf1.bindPopup(popup_73ef9b73c5d6ad101ee62accc6dc8136)
+                var html_27767b420956eb9e675b726aad4f3ac7 = $(`<div id="html_27767b420956eb9e675b726aad4f3ac7" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Archtop Coffee and Bar</b><br>91 Lakeshore Road East, Mississauga, ON<br><b>Leasing — Tenant</b> · score 69.55<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/node/415208016'>Open OSM source record</a><br><b>Saved note:</b> None</div></div>`)[0];
+                popup_2981504b2f810747166ef8d21ba148d1.setContent(html_27767b420956eb9e675b726aad4f3ac7);
+
+
+
+        marker_d6db492d7c4630395a8fa7b29ebae46d.bindPopup(popup_2981504b2f810747166ef8d21ba148d1)
         ;
 
 
 
 
-            marker_2491a3cdc9e4b128b1d047c3e4dd1cf1.bindTooltip(
+            marker_d6db492d7c4630395a8fa7b29ebae46d.bindTooltip(
                 `<div>
-                     6. JM Die — Leasing — Tenant
+                     6. Archtop Coffee and Bar — Leasing — Tenant
                  </div>`,
                 {"sticky": true}
             );
 
 
-            var marker_0ceff599658dbbbcf115046a0adce591 = L.marker(
-                [43.6279136, -79.6418013],
+            var marker_8ebc4921d35b97307718e997b9c50185 = L.marker(
+                [43.5528437, -79.5840495],
                 {}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            var div_icon_d7823eb6e8fead0ebe02b74bd51d62a5 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e7\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
-            marker_0ceff599658dbbbcf115046a0adce591.setIcon(div_icon_d7823eb6e8fead0ebe02b74bd51d62a5);
+            var div_icon_6cb09437997f7ff2a6dd575564252b2e = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e7\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
+            marker_8ebc4921d35b97307718e997b9c50185.setIcon(div_icon_6cb09437997f7ff2a6dd575564252b2e);
 
 
-        var popup_88b1d4af1c46a1232ecf2984d1785c8b = L.popup({"maxWidth": 380});
-
-
-
-                var html_8fef904bfa7fbb3a9ede0e1aafc190c8 = $(`<div id="html_8fef904bfa7fbb3a9ede0e1aafc190c8" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Tri R Foods</b><br>5246 Timberlea Boulevard, Mississauga, ON, L4W 2S5<br><b>Leasing — Tenant</b> · score 33.39<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/way/34550585'>Open OSM source record</a></div></div>`)[0];
-                popup_88b1d4af1c46a1232ecf2984d1785c8b.setContent(html_8fef904bfa7fbb3a9ede0e1aafc190c8);
+        var popup_714a2992897a36e645e0659d9a165d4e = L.popup({"maxWidth": 380});
 
 
 
-        marker_0ceff599658dbbbcf115046a0adce591.bindPopup(popup_88b1d4af1c46a1232ecf2984d1785c8b)
+                var html_e0a335d4610edf6cad4b857efa8e6a87 = $(`<div id="html_e0a335d4610edf6cad4b857efa8e6a87" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Molkagtez Mexican Cuisine</b><br>89 Lakeshore Road East, Mississauga, ON<br><b>Leasing — Tenant</b> · score 69.53<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/node/1818454092'>Open OSM source record</a><br><b>Saved note:</b> None</div></div>`)[0];
+                popup_714a2992897a36e645e0659d9a165d4e.setContent(html_e0a335d4610edf6cad4b857efa8e6a87);
+
+
+
+        marker_8ebc4921d35b97307718e997b9c50185.bindPopup(popup_714a2992897a36e645e0659d9a165d4e)
         ;
 
 
 
 
-            marker_0ceff599658dbbbcf115046a0adce591.bindTooltip(
+            marker_8ebc4921d35b97307718e997b9c50185.bindTooltip(
                 `<div>
-                     7. Tri R Foods — Leasing — Tenant
+                     7. Molkagtez Mexican Cuisine — Leasing — Tenant
                  </div>`,
                 {"sticky": true}
             );
 
 
-            var marker_64337c3ccc281fcf5d037b68d408b4a2 = L.marker(
-                [43.639676, -79.632921],
+            var marker_b5d45f6f3664cd7bd36dbd815aa85955 = L.marker(
+                [43.5527962, -79.5841017],
                 {}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            var div_icon_d641d102b23e16f230befe2f79664049 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e8\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
-            marker_64337c3ccc281fcf5d037b68d408b4a2.setIcon(div_icon_d641d102b23e16f230befe2f79664049);
+            var div_icon_b052e177e47f87adbc610736fe2eec53 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e8\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
+            marker_b5d45f6f3664cd7bd36dbd815aa85955.setIcon(div_icon_b052e177e47f87adbc610736fe2eec53);
 
 
-        var popup_e64f07fe2f05614324e3ee8b93d9e116 = L.popup({"maxWidth": 380});
-
-
-
-                var html_12d8b4871af178de1df4589733d0f5be = $(`<div id="html_12d8b4871af178de1df4589733d0f5be" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>InsLyf Insurance Brokers</b><br>1321 Matheson Boulevard East, Mississauga, ON<br><b>Leasing — Tenant</b> · score 19.31<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/node/1907558113'>Open OSM source record</a></div></div>`)[0];
-                popup_e64f07fe2f05614324e3ee8b93d9e116.setContent(html_12d8b4871af178de1df4589733d0f5be);
+        var popup_875c565d65bd7dd9f64409a31da40408 = L.popup({"maxWidth": 380});
 
 
 
-        marker_64337c3ccc281fcf5d037b68d408b4a2.bindPopup(popup_e64f07fe2f05614324e3ee8b93d9e116)
+                var html_b393c3006791fa5dc9ac8007445fdfed = $(`<div id="html_b393c3006791fa5dc9ac8007445fdfed" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Lazeez Shawarma</b><br>85 Lakeshore Road East, Mississauga, ON, L5G 1C9<br><b>Leasing — Tenant</b> · score 69.49<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/node/1881809159'>Open OSM source record</a><br><b>Saved note:</b> None</div></div>`)[0];
+                popup_875c565d65bd7dd9f64409a31da40408.setContent(html_b393c3006791fa5dc9ac8007445fdfed);
+
+
+
+        marker_b5d45f6f3664cd7bd36dbd815aa85955.bindPopup(popup_875c565d65bd7dd9f64409a31da40408)
         ;
 
 
 
 
-            marker_64337c3ccc281fcf5d037b68d408b4a2.bindTooltip(
+            marker_b5d45f6f3664cd7bd36dbd815aa85955.bindTooltip(
                 `<div>
-                     8. InsLyf Insurance Brokers — Leasing — Tenant
+                     8. Lazeez Shawarma — Leasing — Tenant
                  </div>`,
                 {"sticky": true}
             );
 
 
-            var marker_45ea1d34de74447d4d0b32c3cb2eacd9 = L.marker(
-                [43.6408843, -79.638361],
+            var marker_844b2b81dad378c2b8f95a9ffadc842e = L.marker(
+                [43.552774, -79.584141],
                 {}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            var div_icon_df2106701191331d4508d389d885dbe4 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e9\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
-            marker_45ea1d34de74447d4d0b32c3cb2eacd9.setIcon(div_icon_df2106701191331d4508d389d885dbe4);
+            var div_icon_70608282a37ae2b16cd717e396af9bd1 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e9\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
+            marker_844b2b81dad378c2b8f95a9ffadc842e.setIcon(div_icon_70608282a37ae2b16cd717e396af9bd1);
 
 
-        var popup_058cfc6d24a89696e2cebe023c2fc715 = L.popup({"maxWidth": 380});
-
-
-
-                var html_10c994a6c59dc956a10434fecea2eb41 = $(`<div id="html_10c994a6c59dc956a10434fecea2eb41" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Progressive Industrial Fluids Ltd.</b><br>1235 Aerowood Drive, Mississauga, ON, L4W 1B9<br><b>Leasing — Tenant</b> · score 18.57<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/node/3917214814'>Open OSM source record</a></div></div>`)[0];
-                popup_058cfc6d24a89696e2cebe023c2fc715.setContent(html_10c994a6c59dc956a10434fecea2eb41);
+        var popup_8c5a5fb09058c8a428a2073bc78a2329 = L.popup({"maxWidth": 380});
 
 
 
-        marker_45ea1d34de74447d4d0b32c3cb2eacd9.bindPopup(popup_058cfc6d24a89696e2cebe023c2fc715)
+                var html_a3686319a05a4b17e0087e42d9e5fae4 = $(`<div id="html_a3686319a05a4b17e0087e42d9e5fae4" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Gen Cha</b><br>83 Lakeshore Road East, Mississauga, ON<br><b>Leasing — Tenant</b> · score 69.46<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/node/1881809270'>Open OSM source record</a><br><b>Saved note:</b> None</div></div>`)[0];
+                popup_8c5a5fb09058c8a428a2073bc78a2329.setContent(html_a3686319a05a4b17e0087e42d9e5fae4);
+
+
+
+        marker_844b2b81dad378c2b8f95a9ffadc842e.bindPopup(popup_8c5a5fb09058c8a428a2073bc78a2329)
         ;
 
 
 
 
-            marker_45ea1d34de74447d4d0b32c3cb2eacd9.bindTooltip(
+            marker_844b2b81dad378c2b8f95a9ffadc842e.bindTooltip(
                 `<div>
-                     9. Progressive Industrial Fluids Ltd. — Leasing — Tenant
+                     9. Gen Cha — Leasing — Tenant
                  </div>`,
                 {"sticky": true}
             );
 
 
-            var marker_956b049fec6d1c2fdd16e30c1bf8635f = L.marker(
-                [43.6422545, -79.6392835],
+            var marker_09d7da95f7016588cee421403f2201ec = L.marker(
+                [43.5495992, -79.586604],
                 {}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            var div_icon_2c3149923cb887b961b5608c7b272f51 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#059669;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e10\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
-            marker_956b049fec6d1c2fdd16e30c1bf8635f.setIcon(div_icon_2c3149923cb887b961b5608c7b272f51);
+            var div_icon_acbe4eb7b399d276321f7d29c788ba24 = L.divIcon({"className": "empty", "html": "\u003cdiv style=\"background:#d97706;color:white;border:3px solid white;border-radius:50%;width:32px;height:32px;line-height:26px;text-align:center;font:bold 14px Arial;box-shadow:0 1px 5px #0008\"\u003e10\u003c/div\u003e", "iconAnchor": [16, 16], "iconSize": [32, 32]});
+            marker_09d7da95f7016588cee421403f2201ec.setIcon(div_icon_acbe4eb7b399d276321f7d29c788ba24);
 
 
-        var popup_cd91a8883ff1624fe31a4a3e1da70413 = L.popup({"maxWidth": 380});
-
-
-
-                var html_756dfbff98903367b78fb9703a2e0fb5 = $(`<div id="html_756dfbff98903367b78fb9703a2e0fb5" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>cross borders pick ups</b><br>1300 Kamato Road, Mississauga, ON, L4W 2N2<br><b>Leasing — Tenant</b> · score 18.40<hr>Ask about lease expiry, space constraints, relocation triggers, and expansion or right-sizing plans.<br><br><a href='https://www.openstreetmap.org/node/8873787917'>Open OSM source record</a></div></div>`)[0];
-                popup_cd91a8883ff1624fe31a4a3e1da70413.setContent(html_756dfbff98903367b78fb9703a2e0fb5);
+        var popup_6c360023f8b66087bebf01e0b4848702 = L.popup({"maxWidth": 380});
 
 
 
-        marker_956b049fec6d1c2fdd16e30c1bf8635f.bindPopup(popup_cd91a8883ff1624fe31a4a3e1da70413)
+                var html_36b86bfcbf880f73c372f1cf5cbf19d5 = $(`<div id="html_36b86bfcbf880f73c372f1cf5cbf19d5" style="width: 100.0%; height: 100.0%;"><div style='font:13px Arial;width:340px'><b>Port Credit Therapy Centre</b><br>12 Front Street South, Mississauga, ON, L5H 2C4<br><b>Leasing — Landlord</b> · score 72.08<hr>Investigate upcoming vacancy, renewal exposure, tenant mix, and whether landlord representation could reduce downtime.<br><br><a href='https://www.openstreetmap.org/node/3892659282'>Open OSM source record</a><br><b>Saved note:</b> None</div></div>`)[0];
+                popup_6c360023f8b66087bebf01e0b4848702.setContent(html_36b86bfcbf880f73c372f1cf5cbf19d5);
+
+
+
+        marker_09d7da95f7016588cee421403f2201ec.bindPopup(popup_6c360023f8b66087bebf01e0b4848702)
         ;
 
 
 
 
-            marker_956b049fec6d1c2fdd16e30c1bf8635f.bindTooltip(
+            marker_09d7da95f7016588cee421403f2201ec.bindTooltip(
                 `<div>
-                     10. cross borders pick ups — Leasing — Tenant
+                     10. Port Credit Therapy Centre — Leasing — Landlord
                  </div>`,
                 {"sticky": true}
             );
 
 
-            var poly_line_c5a16af0eb6d0aaf7ad2e4ea23a8c4f2 = L.polyline(
-                [[43.589, -79.6441], [43.6256361, -79.6296694], [43.6253958, -79.6340424], [43.6255645, -79.6383605], [43.6266261, -79.6403624], [43.6270624, -79.6408304], [43.6275455, -79.6413003], [43.6279136, -79.6418013], [43.639676, -79.632921], [43.6408843, -79.638361], [43.6422545, -79.6392835]],
+            var poly_line_be223276f0e615c4352626de3c5fc49d = L.polyline(
+                [[43.589, -79.6441], [43.555436, -79.583213], [43.554219, -79.5832], [43.5539023, -79.5829156], [43.5534387, -79.5833708], [43.5535429, -79.5838775], [43.5530584, -79.583766], [43.5528437, -79.5840495], [43.5527962, -79.5841017], [43.552774, -79.584141], [43.5495992, -79.586604]],
                 {"bubblingMouseEvents": true, "color": "#0f2942", "dashArray": "8 6", "dashOffset": null, "fill": false, "fillColor": "#0f2942", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "noClip": false, "opacity": 0.82, "smoothFactor": 1.0, "stroke": true, "weight": 4}
-            ).addTo(map_97cbd18c66b6c3de3ba4a2754b9bcda9);
+            ).addTo(map_471ebf5cc1823ba1681a1baf95f76749);
 
 
-            map_97cbd18c66b6c3de3ba4a2754b9bcda9.fitBounds(
-                [[43.589, -79.6441], [43.6256361, -79.6296694], [43.6253958, -79.6340424], [43.6255645, -79.6383605], [43.6266261, -79.6403624], [43.6270624, -79.6408304], [43.6275455, -79.6413003], [43.6279136, -79.6418013], [43.639676, -79.632921], [43.6408843, -79.638361], [43.6422545, -79.6392835]],
+            map_471ebf5cc1823ba1681a1baf95f76749.fitBounds(
+                [[43.589, -79.6441], [43.555436, -79.583213], [43.554219, -79.5832], [43.5539023, -79.5829156], [43.5534387, -79.5833708], [43.5535429, -79.5838775], [43.5530584, -79.583766], [43.5528437, -79.5840495], [43.5527962, -79.5841017], [43.552774, -79.584141], [43.5495992, -79.586604]],
                 {"padding": [40, 40]}
             );
 

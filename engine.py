@@ -44,6 +44,8 @@ SIGNAL_LABELS = {
     "anchor_proximity": "anchor proximity",
     "low_competitive_saturation": "low same-category saturation",
     "recent_edit_proxy": "recent OSM edit proxy",
+    "municipal_permit": "nearby municipal permit activity",
+    "market_change": "permit-stream market change",
 }
 OUTPUT_COLUMNS = [
     "name",
@@ -79,8 +81,16 @@ FEEDBACK_COLUMNS = [
     "appointment_booked",
     "lead_created",
     "incorrect_recommendation",
+    "outcome",
+    "follow_up_due",
+    "checkin_lat",
+    "checkin_lon",
+    "checkin_at",
     "failure_reason",
     "notes",
+    "manager_review",
+    "quarantined",
+    "anomaly_reason",
     "evidence_status",
 ]
 
@@ -111,6 +121,12 @@ def load_config(path: str | Path) -> dict[str, Any]:
         "max_travel_radius_km",
         "number_of_recommendations",
         "engine_signal_weights",
+        "engine_family_weights",
+        "scoring_families",
+        "scoring_weights",
+        "signal_engineering",
+        "selection_constraints",
+        "day_planning",
         "category_priors",
         "seed",
     }
@@ -125,6 +141,29 @@ def load_config(path: str | Path) -> dict[str, Any]:
     for engine, weights in config["engine_signal_weights"].items():
         if abs(sum(float(v) for v in weights.values()) - 1.0) > 1e-8:
             raise EngineError(f"signal weights for {engine} must sum to 1.0")
+    if set(config["engine_family_weights"]) != engines:
+        raise EngineError(f"engine_family_weights must define exactly {sorted(engines)}")
+    expected_families = {"fit", "intent", "reachability", "timing", "mandate_value", "cost"}
+    if set(config["scoring_families"]) != expected_families:
+        raise EngineError(f"scoring_families must define exactly {sorted(expected_families)}")
+    for family, weights in config["scoring_families"].items():
+        if abs(sum(float(v) for v in weights.values()) - 1.0) > 1e-8:
+            raise EngineError(f"signal weights for scoring family {family} must sum to 1.0")
+    for engine, weights in config["engine_family_weights"].items():
+        if set(weights) != expected_families:
+            raise EngineError(f"family weights for {engine} must define {sorted(expected_families)}")
+        positive = sum(float(value) for family, value in weights.items() if family != "cost")
+        if abs(positive - 1.0) > 1e-8:
+            raise EngineError(f"positive family weights for {engine} must sum to 1.0")
+    expected_score_controls = {
+        "priority_scale",
+        "agreement_margin_weight",
+        "agreement_signal_weight",
+    }
+    if set(config["scoring_weights"]) != expected_score_controls:
+        raise EngineError(f"scoring_weights must define exactly {sorted(expected_score_controls)}")
+    if any(int(value) < 1 for value in config["selection_constraints"].values()):
+        raise EngineError("selection constraints must be positive integers")
     confidence_sum = sum(float(v) for v in config["confidence_weights"].values())
     if abs(confidence_sum - 1.0) > 1e-8:
         raise EngineError("confidence_weights must sum to 1.0")
@@ -167,6 +206,42 @@ def _as_bool(series: pd.Series) -> pd.Series:
     return series.astype(str).str.strip().str.lower().isin({"true", "1", "yes", "y"})
 
 
+def normalize_address_key(value: Any, municipality: Any = "") -> str:
+    raw = str(value or "").casefold()
+    raw = re.sub(r"^(?:unit|suite)\b[^,]*,\s*", "", raw)
+    raw = re.sub(r"^#\s*[#a-z0-9-]+\s*,?\s*", "", raw)
+    raw = re.sub(r"[^a-z0-9]+", " ", raw).strip()
+    replacements = {
+        "rd": "road",
+        "st": "street",
+        "ave": "avenue",
+        "blvd": "boulevard",
+        "dr": "drive",
+        "hwy": "highway",
+        "crt": "court",
+        "ct": "court",
+        "pkwy": "parkway",
+    }
+    tokens = [replacements.get(token, token) for token in raw.split()]
+    start = next((index for index, token in enumerate(tokens) if re.fullmatch(r"\d+[a-z]?", token)), None)
+    if start is None:
+        return ""
+    stop_words = {
+        "mississauga",
+        "brampton",
+        "ontario",
+        "on",
+        "canada",
+        "unit",
+        "suite",
+    }
+    street_tokens = [token for token in tokens[start : start + 6] if token not in stop_words]
+    if len(street_tokens) < 2:
+        return ""
+    city = re.sub(r"[^a-z0-9]+", "", str(municipality or "").casefold())
+    return "|".join([city, *street_tokens[:4]])
+
+
 def read_feedback(path: str | Path) -> pd.DataFrame:
     path = Path(path)
     if not path.exists() or path.stat().st_size == 0:
@@ -188,7 +263,10 @@ def feedback_prior_adjustments(config: dict[str, Any], feedback: pd.DataFrame) -
         return adjustments
 
     accepted_status = {str(value).upper() for value in learning["accepted_evidence_status"]}
-    feedback = feedback[feedback["evidence_status"].astype(str).str.upper().isin(accepted_status)]
+    feedback = feedback[
+        feedback["evidence_status"].astype(str).str.upper().isin(accepted_status)
+        & ~_as_bool(feedback["quarantined"])
+    ]
     visited = feedback[_as_bool(feedback["visited"])].copy()
     if visited.empty:
         return adjustments
@@ -216,6 +294,158 @@ def feedback_prior_adjustments(config: dict[str, Any], feedback: pd.DataFrame) -
             "successes": float(successes),
         }
     return adjustments
+
+
+def add_municipal_signals(
+    frame: pd.DataFrame, config: dict[str, Any], as_of: pd.Timestamp
+) -> tuple[pd.DataFrame, dict[str, Any] | None]:
+    path = Path(config["municipal_path"])
+    defaults: dict[str, Any] = {
+        "municipal_match": False,
+        "municipal_match_type": "none",
+        "municipal_source_url": "",
+        "municipal_source_dataset": "",
+        "municipal_record_id": "",
+        "municipal_description": "",
+        "municipal_event_date": "",
+        "municipal_distance_km": np.nan,
+        "permit_count_recent": 0,
+        "permit_count_baseline": 0,
+        "permit_rate_ratio": 0.0,
+        "permit_freshness_score": 0.0,
+        "permit_intent_score": 0.0,
+        "market_change_score": 0.0,
+        "market_change_flag": False,
+        "licence_match": False,
+    }
+    for column, value in defaults.items():
+        frame[column] = value
+    if not path.exists() or path.stat().st_size == 0:
+        return frame, None
+    municipal = pd.read_csv(path, dtype={"municipal_id": str}, low_memory=False)
+    required = {
+        "municipal_id",
+        "municipality",
+        "record_type",
+        "address",
+        "event_date",
+        "lat",
+        "lon",
+        "source_dataset",
+        "source_url",
+        "source_reliability",
+    }
+    missing = sorted(required.difference(municipal.columns))
+    if missing:
+        raise EngineError(f"municipal source missing required columns: {missing}")
+    municipal["_event_time"] = pd.to_datetime(municipal["event_date"], utc=True, errors="coerce")
+    frame["_address_key"] = [
+        normalize_address_key(address, municipality)
+        for address, municipality in zip(frame["full_address"], frame["municipality"])
+    ]
+    licences = municipal[municipal["record_type"].eq("business_licence")].copy()
+    licences["_address_key"] = [
+        normalize_address_key(address, municipality)
+        for address, municipality in zip(licences["address"], licences["municipality"])
+    ]
+    licences = licences[licences["_address_key"].ne("")].sort_values(
+        ["_event_time", "municipal_id"], na_position="first"
+    )
+    licence_lookup = licences.drop_duplicates("_address_key", keep="last").set_index("_address_key")
+    for index, key in frame["_address_key"].items():
+        if key and key in licence_lookup.index:
+            record = licence_lookup.loc[key]
+            if isinstance(record, pd.DataFrame):
+                record = record.iloc[-1]
+            frame.at[index, "licence_match"] = True
+            frame.at[index, "municipal_match"] = True
+            frame.at[index, "municipal_match_type"] = "business_licence_address"
+            frame.at[index, "municipal_source_url"] = str(record["source_url"])
+            frame.at[index, "municipal_source_dataset"] = str(record["source_dataset"])
+            frame.at[index, "municipal_record_id"] = str(record["municipal_id"])
+            frame.at[index, "municipal_description"] = str(record.get("description", ""))
+            frame.at[index, "municipal_event_date"] = str(record.get("event_date", ""))
+
+    permits = municipal[municipal["record_type"].eq("building_permit")].copy()
+    permits = permits[
+        permits["lat"].notna()
+        & permits["lon"].notna()
+        & permits["_event_time"].notna()
+        & permits["lat"].between(42.5, 44.5)
+        & permits["lon"].between(-81.5, -78.5)
+    ].reset_index(drop=True)
+    if not permits.empty:
+        permit_coords = np.radians(permits[["lat", "lon"]].to_numpy(dtype=float))
+        permit_tree = BallTree(permit_coords, metric="haversine")
+        candidate_coords = np.radians(frame[["lat", "lon"]].to_numpy(dtype=float))
+        radius = float(config["geography"]["municipal_match_radius_km"]) / EARTH_RADIUS_KM
+        neighbours, distances = permit_tree.query_radius(
+            candidate_coords, r=radius, return_distance=True, sort_results=True
+        )
+        recent_days = float(config["market_change"]["recent_window_days"])
+        baseline_days = float(config["market_change"]["baseline_window_days"])
+        recent_start = as_of - pd.Timedelta(days=recent_days)
+        baseline_start = recent_start - pd.Timedelta(days=baseline_days)
+        minimum_recent = int(config["market_change"]["minimum_recent_permits"])
+        ratio_threshold = float(config["market_change"]["permit_ratio_for_flag"])
+        permit_half_life = float(config["freshness"]["half_life_days"]["municipal_permit"])
+        for position, (indexes, distance_values) in enumerate(zip(neighbours, distances)):
+            if len(indexes) == 0:
+                continue
+            candidate_city = str(frame.iloc[position]["municipality"])
+            local = permits.iloc[indexes].copy()
+            local["_distance_km"] = distance_values * EARTH_RADIUS_KM
+            local = local[local["municipality"].astype(str).eq(candidate_city)]
+            if local.empty:
+                continue
+            recent = local[(local["_event_time"] >= recent_start) & (local["_event_time"] <= as_of)]
+            baseline = local[
+                (local["_event_time"] >= baseline_start) & (local["_event_time"] < recent_start)
+            ]
+            recent_count, baseline_count = int(len(recent)), int(len(baseline))
+            recent_rate = recent_count / recent_days
+            baseline_rate = baseline_count / baseline_days
+            ratio = recent_rate / baseline_rate if baseline_rate > 0 else (ratio_threshold if recent_count else 0.0)
+            newest = local.sort_values(["_event_time", "municipal_id"], na_position="first").iloc[-1]
+            newest_age = max((as_of - newest["_event_time"]).total_seconds() / 86400.0, 0.0)
+            permit_freshness = math.exp(-math.log(2.0) * newest_age / permit_half_life)
+            intent = min(recent_count / max(minimum_recent, 1), 1.0) * permit_freshness
+            change_score = min(ratio / max(ratio_threshold, 1e-12), 1.0) if recent_count else 0.0
+            index = frame.index[position]
+            frame.at[index, "municipal_match"] = True
+            frame.at[index, "municipal_match_type"] = (
+                str(frame.at[index, "municipal_match_type"]) + "+building_permit_proximity"
+                if frame.at[index, "licence_match"]
+                else "building_permit_proximity"
+            )
+            frame.at[index, "municipal_source_url"] = str(newest["source_url"])
+            frame.at[index, "municipal_source_dataset"] = str(newest["source_dataset"])
+            frame.at[index, "municipal_record_id"] = str(newest["municipal_id"])
+            frame.at[index, "municipal_description"] = str(newest.get("description", ""))
+            frame.at[index, "municipal_event_date"] = newest["_event_time"].date().isoformat()
+            frame.at[index, "municipal_distance_km"] = float(newest["_distance_km"])
+            frame.at[index, "permit_count_recent"] = recent_count
+            frame.at[index, "permit_count_baseline"] = baseline_count
+            frame.at[index, "permit_rate_ratio"] = ratio
+            frame.at[index, "permit_freshness_score"] = permit_freshness
+            frame.at[index, "permit_intent_score"] = intent
+            frame.at[index, "market_change_score"] = change_score
+            frame.at[index, "market_change_flag"] = recent_count >= minimum_recent and ratio >= ratio_threshold
+    match_count = int(_as_bool(frame["municipal_match"]).sum())
+    licence_count = int(_as_bool(frame["licence_match"]).sum())
+    receipt = {
+        "path": str(path),
+        "sha256": sha256_file(path),
+        "rows": int(len(municipal)),
+        "candidate_rows": int(len(frame)),
+        "matched_candidates": match_count,
+        "match_rate_pct": round(match_count / max(len(frame), 1) * 100.0, 4),
+        "licence_address_matches": licence_count,
+        "permit_proximity_matches": int((frame["municipal_match_type"].astype(str).str.contains("permit")).sum()),
+        "match_radius_km": float(config["geography"]["municipal_match_radius_km"]),
+    }
+    frame = frame.drop(columns=["_address_key"])
+    return frame, receipt
 
 
 def load_and_engineer(config: dict[str, Any]) -> tuple[pd.DataFrame, list[str]]:
@@ -248,7 +478,7 @@ def load_and_engineer(config: dict[str, Any]) -> tuple[pd.DataFrame, list[str]]:
     if not (frame["lat"].between(42.5, 44.5) & frame["lon"].between(-81.5, -78.5)).all():
         raise EngineError("snapshot contains coordinates outside the configured Southern Ontario sanity bounds")
 
-    degraded: list[str] = ["municipal_open_data_not_ingested", "listing_and_vacancy_signals_unavailable"]
+    degraded: list[str] = ["listing_and_vacancy_signals_unavailable"]
     as_of = pd.Timestamp(str(config["date"]), tz="UTC") + pd.Timedelta(hours=23, minutes=59)
     fetched = pd.to_datetime(frame["fetched_at"], utc=True, errors="coerce")
     if fetched.isna().any():
@@ -282,7 +512,8 @@ def load_and_engineer(config: dict[str, Any]) -> tuple[pd.DataFrame, list[str]]:
     frame["same_category_count"] = same_counts
     frame["competitive_saturation_proxy"] = saturation
     frame["low_competitive_saturation"] = 1.0 - saturation
-    frame["property_mix_imbalance"] = (1.0 - saturation) * np.minimum(local_counts / 8.0, 1.0)
+    mix_count = float(config["signal_engineering"]["property_mix_full_density_count"])
+    frame["property_mix_imbalance"] = (1.0 - saturation) * np.minimum(local_counts / mix_count, 1.0)
 
     anchor_mask = frame["is_anchor"].astype(str).str.lower().isin({"true", "1"}).to_numpy()
     if anchor_mask.any():
@@ -297,11 +528,9 @@ def load_and_engineer(config: dict[str, Any]) -> tuple[pd.DataFrame, list[str]]:
         frame["anchor_distance_km"] = np.nan
         frame["anchor_proximity_score"] = 0.0
 
-    roads_path = Path(config["roads_path"])
-    if roads_path.exists() and roads_path.stat().st_size > 0:
-        roads = pd.read_csv(roads_path)
-    else:
-        roads = pd.DataFrame()
+    road_paths = [Path(value) for value in config.get("roads_paths", [config["roads_path"]])]
+    road_frames = [pd.read_csv(path) for path in road_paths if path.exists() and path.stat().st_size > 0]
+    roads = pd.concat(road_frames, ignore_index=True) if road_frames else pd.DataFrame()
     if not roads.empty and {"lat", "lon"}.issubset(roads.columns):
         road_coords = np.radians(roads[["lat", "lon"]].to_numpy(dtype=float))
         road_tree = BallTree(road_coords, metric="haversine")
@@ -326,14 +555,21 @@ def load_and_engineer(config: dict[str, Any]) -> tuple[pd.DataFrame, list[str]]:
     start = config["start_location"]
     frame["start_distance_km"] = haversine_km(start["lat"], start["lon"], frame["lat"], frame["lon"])
     frame["source_reliability"] = pd.to_numeric(frame["source_reliability"], errors="coerce").fillna(0.5)
+    frame, municipal_receipt = add_municipal_signals(frame, config, as_of)
+    if municipal_receipt is None:
+        degraded.append("municipal_open_data_unavailable")
+    else:
+        frame.attrs["municipal_receipt"] = municipal_receipt
     # The denominator also includes listing/vacancy and direct ownership/lease evidence,
-    # which are deliberately absent in this prototype and therefore cannot score as covered.
+    # which are deliberately absent and therefore cannot score as covered.
+    coverage = config["signal_engineering"]
     frame["signal_coverage"] = (
-        4.0
+        float(coverage["coverage_base_classes"])
         + frame["road_distance_km"].notna().astype(float)
         + frame["anchor_distance_km"].notna().astype(float)
         + edit_time.notna().astype(float)
-    ) / 9.0
+        + frame["municipal_match"].astype(float)
+    ) / float(coverage["coverage_total_classes"])
     return frame, sorted(set(degraded))
 
 
@@ -346,6 +582,13 @@ def apply_pre_score_filters(
     work = work[work["category"].isin(config["asset_classes"])]
     work = work[~work["category"].isin(config.get("excluded_industries", []))]
     counts["asset_class_filter"] = int(len(work))
+    if "operational_status" in work.columns:
+        excluded_status = {
+            str(value).strip().casefold()
+            for value in config.get("excluded_operational_status", ["possibly_closed"])
+        }
+        work = work[~work["operational_status"].astype(str).str.strip().str.casefold().isin(excluded_status)]
+    counts["operational_status_filter"] = int(len(work))
     if bool(config["require_complete_street_address"]):
         work = work[work["address_quality"].isin({"complete_with_postcode", "complete_street_address"})]
     counts["address_filter"] = int(len(work))
@@ -366,6 +609,7 @@ def apply_pre_score_filters(
         accepted_status = {str(value).upper() for value in learning["accepted_evidence_status"]}
         feedback = feedback[
             feedback["evidence_status"].astype(str).str.upper().isin(accepted_status)
+            & ~_as_bool(feedback["quarantined"])
         ].copy()
         feedback_dates = pd.to_datetime(feedback["recorded_at"], utc=True, errors="coerce")
         as_of = pd.Timestamp(str(config["date"]), tz="UTC") + pd.Timedelta(days=1)
@@ -373,6 +617,7 @@ def apply_pre_score_filters(
             _as_bool(feedback["visited"])
             & feedback_dates.notna()
             & ((as_of - feedback_dates).dt.total_seconds() / 86400.0 <= float(learning["visited_cooldown_days"]))
+            & ~feedback["outcome"].astype(str).str.strip().str.casefold().isin({"not_home", "missed_visit"})
         )
         recent_ids = set(feedback.loc[recent, "osm_id"].astype(str))
         incorrect = feedback[_as_bool(feedback["incorrect_recommendation"])].groupby("osm_id").size()
@@ -389,11 +634,10 @@ def score_candidates(
 ) -> pd.DataFrame:
     weights_cfg = config["scoring_weights"]
     score_matrix: dict[str, np.ndarray] = {}
-    need_matrix: dict[str, np.ndarray] = {}
-    reach_matrix: dict[str, np.ndarray] = {}
-    urgency_matrix: dict[str, np.ndarray] = {}
     prior_matrix: dict[str, np.ndarray] = {}
     signal_mix_matrix: dict[str, np.ndarray] = {}
+    family_matrix: dict[str, dict[str, np.ndarray]] = {}
+    contribution_matrix: dict[str, dict[str, np.ndarray]] = {}
     categories = frame["category"].astype(str).to_numpy()
     values = np.array([float(config["category_priors"][cat]["mandate_value"]) for cat in categories])
     reaches = np.array([float(config["category_priors"][cat]["reach"]) for cat in categories])
@@ -412,42 +656,53 @@ def score_candidates(
         for signal, weight in signal_weights.items():
             signal_values = priors if signal == "need_prior" else frame[SIGNAL_COLUMNS[signal]].to_numpy(dtype=float)
             signal_mix += float(weight) * signal_values
-        need = np.clip(
-            priors
-            * (
-                float(weights_cfg["need_base_multiplier"])
-                + float(weights_cfg["need_signal_multiplier"]) * signal_mix
+        available_signals = {
+            "signal_mix": signal_mix,
+            "adapted_prior": priors,
+            "permit_intent_score": frame["permit_intent_score"].to_numpy(dtype=float),
+            "market_change_score": frame["market_change_score"].to_numpy(dtype=float),
+            "recent_edit_proxy": frame["recent_edit_proxy"].to_numpy(dtype=float),
+            "category_reach": reaches,
+            "local_density_score": frame["local_density_score"].to_numpy(dtype=float),
+            "corridor_access_score": frame["corridor_access_score"].to_numpy(dtype=float),
+            "low_competitive_saturation": frame["low_competitive_saturation"].to_numpy(dtype=float),
+            "freshness_score": frame["freshness_score"].to_numpy(dtype=float),
+            "permit_freshness_score": frame["permit_freshness_score"].to_numpy(dtype=float),
+            "category_mandate_value": values,
+            "normalized_travel_cost": np.clip(
+                frame["start_distance_km"].to_numpy(dtype=float)
+                / float(config["geography"]["travel_cost_normalization_km"]),
+                0.0,
+                1.0,
             ),
-            float(weights_cfg["probability_floor"]),
-            float(weights_cfg["probability_ceiling"]),
-        )
-        reach = np.clip(
-            reaches
-            * (
-                float(weights_cfg["reach_base_multiplier"])
-                + float(weights_cfg["reach_density_weight"]) * frame["local_density_score"].to_numpy()
-                + float(weights_cfg["reach_accessibility_weight"]) * frame["corridor_access_score"].to_numpy()
-                - float(weights_cfg["reach_saturation_weight"])
-                * frame["competitive_saturation_proxy"].to_numpy()
-            ),
-            float(weights_cfg["probability_floor"]),
-            float(weights_cfg["probability_ceiling"]),
-        )
-        urgency = (
-            1.0
-            + float(weights_cfg["urgency_recent_weight"]) * frame["recent_edit_proxy"].to_numpy()
-            + float(weights_cfg["urgency_imbalance_weight"]) * frame["property_mix_imbalance"].to_numpy()
-        )
-        score = (
-            float(weights_cfg["priority_scale"]) * need * reach * values * urgency
-            - float(weights_cfg["travel_penalty_per_km"]) * frame["start_distance_km"].to_numpy()
-        )
+        }
+        families: dict[str, np.ndarray] = {}
+        for family, expression in config["scoring_families"].items():
+            family_value = np.zeros(len(frame), dtype=float)
+            for signal, weight in expression.items():
+                if signal not in available_signals:
+                    raise EngineError(f"unknown signal {signal!r} in scoring family {family!r}")
+                family_value += float(weight) * available_signals[signal]
+            families[family] = np.clip(family_value, 0.0, 1.0)
+        family_weights = config["engine_family_weights"][engine]
+        positive = np.zeros(len(frame), dtype=float)
+        contributions: dict[str, np.ndarray] = {}
+        for family, family_value in families.items():
+            direction = -1.0 if family == "cost" else 1.0
+            contribution = (
+                direction
+                * float(weights_cfg["priority_scale"])
+                * float(family_weights[family])
+                * family_value
+            )
+            contributions[family] = contribution
+            positive += contribution
+        score = positive
         score_matrix[engine] = score
-        need_matrix[engine] = need
-        reach_matrix[engine] = reach
-        urgency_matrix[engine] = urgency
         prior_matrix[engine] = priors
         signal_mix_matrix[engine] = signal_mix
+        family_matrix[engine] = families
+        contribution_matrix[engine] = contributions
 
     engines = [
         key for key in ENGINE_LABELS if _opportunity_family(key) in set(config["opportunity_types"])
@@ -468,12 +723,30 @@ def score_candidates(
     work["recommended_engine"] = np.array(engines, dtype=object)[best_index]
     work["opportunity_type"] = work["recommended_engine"].map(ENGINE_LABELS)
     work["priority_score"] = best
-    work["p_need"] = np.choose(best_index, [need_matrix[key] for key in engines])
-    work["p_reach"] = np.choose(best_index, [reach_matrix[key] for key in engines])
-    work["urgency_multiplier"] = np.choose(best_index, [urgency_matrix[key] for key in engines])
+    work["p_need"] = np.choose(best_index, [family_matrix[key]["intent"] for key in engines])
+    work["p_reach"] = np.choose(best_index, [family_matrix[key]["reachability"] for key in engines])
+    work["urgency_multiplier"] = 1.0 + np.choose(
+        best_index, [family_matrix[key]["timing"] for key in engines]
+    )
     work["mandate_value_index"] = values
     work["adapted_prior"] = np.choose(best_index, [prior_matrix[key] for key in engines])
     work["signal_mix"] = np.choose(best_index, [signal_mix_matrix[key] for key in engines])
+    for family in config["scoring_families"]:
+        work[f"family_{family}"] = np.choose(
+            best_index, [family_matrix[key][family] for key in engines]
+        )
+        work[f"contribution_{family}"] = np.choose(
+            best_index, [contribution_matrix[key][family] for key in engines]
+        )
+
+    probability_temperature = float(config["market_change"]["engine_probability_temperature"])
+    shifted = (scores - scores.max(axis=1, keepdims=True)) / probability_temperature
+    exp_scores = np.exp(shifted)
+    probabilities = exp_scores / exp_scores.sum(axis=1, keepdims=True)
+    for engine in ENGINE_LABELS:
+        work[f"probability_{engine}"] = (
+            probabilities[:, engines.index(engine)] if engine in engines else np.zeros(len(work))
+        )
 
     signal_agreement: list[float] = []
     for row in work.itertuples(index=False):
@@ -552,15 +825,44 @@ def select_daily_territory(
     best_cluster = None
     best_utility = -float("inf")
     cluster_receipt: list[dict[str, Any]] = []
+    constraints = config["selection_constraints"]
+
+    def diverse_top(group: pd.DataFrame) -> pd.DataFrame:
+        chosen: list[Any] = []
+        address_counts: dict[str, int] = {}
+        category_counts: dict[str, int] = {}
+        engine_counts: dict[str, int] = {}
+        for index, row in group.sort_values(
+            ["priority_score", "osm_id"], ascending=[False, True]
+        ).iterrows():
+            address = normalize_address_key(row["full_address"], row["municipality"])
+            category = str(row["category"])
+            engine = str(row["recommended_engine"])
+            if address_counts.get(address, 0) >= int(constraints["max_per_address"]):
+                continue
+            if category_counts.get(category, 0) >= int(constraints["max_per_category"]):
+                continue
+            if engine_counts.get(engine, 0) >= int(constraints["max_per_engine"]):
+                continue
+            chosen.append(index)
+            address_counts[address] = address_counts.get(address, 0) + 1
+            category_counts[category] = category_counts.get(category, 0) + 1
+            engine_counts[engine] = engine_counts.get(engine, 0) + 1
+            if len(chosen) == n:
+                break
+        return group.loc[chosen].copy()
+
     for cluster, group in work.groupby("territory_cluster", sort=True):
-        top = group.nlargest(min(n, len(group)), "priority_score")
+        top = diverse_top(group)
+        if top.empty:
+            continue
         centroid_lat = float(top["lat"].mean())
         centroid_lon = float(top["lon"].mean())
         start_distance = float(haversine_km(start["lat"], start["lon"], centroid_lat, centroid_lon))
         utility = float(top["priority_score"].sum()) - float(
             config["geography"]["cluster_start_penalty_per_km"]
         ) * start_distance
-        eligible = len(group) >= n
+        eligible = len(top) == n
         cluster_receipt.append(
             {
                 "cluster": int(cluster),
@@ -574,16 +876,23 @@ def select_daily_territory(
             best_cluster, best_utility = int(cluster), utility
     if best_cluster is None:
         raise EngineError("geographic clustering produced no cluster with 10 eligible candidates")
-    selected = (
-        work[work["territory_cluster"] == best_cluster]
-        .nlargest(n, "priority_score")
-        .copy()
-        .reset_index(drop=True)
-    )
+    selected = diverse_top(work[work["territory_cluster"] == best_cluster]).reset_index(drop=True)
     return selected, {
         "number_of_clusters": n_clusters,
         "chosen_cluster": best_cluster,
         "chosen_cluster_utility": round(best_utility, 6),
+        "selection_constraints": constraints,
+        "selected_address_counts": {
+            str(key): int(value)
+            for key, value in selected.assign(
+                _address=selected.apply(
+                    lambda row: normalize_address_key(row["full_address"], row["municipality"]), axis=1
+                )
+            )["_address"].value_counts().sort_index().items()
+        },
+        "selected_category_counts": {
+            str(key): int(value) for key, value in selected["category"].value_counts().sort_index().items()
+        },
         "clusters": cluster_receipt,
     }
 
@@ -658,11 +967,24 @@ def build_representative_output(
         engine = row["recommended_engine"]
         play = config["sales_playbook"][engine]
         top_signals = _top_signal_text(row, config)
+        family_receipt = ", ".join(
+            f"{family}={row[f'family_{family}']:.2f} ({row[f'contribution_{family}']:+.2f})"
+            for family in config["scoring_families"]
+        )
         reason = (
             f"{ENGINE_LABELS[engine]} is the highest-scoring engine. The strongest positive inputs are {top_signals}. "
             f"Objective terms: P(need)={row['p_need']:.2f}, P(reach)={row['p_reach']:.2f}, "
             f"mandate-value index={row['mandate_value_index']:.2f}, urgency={row['urgency_multiplier']:.2f}; "
-            f"travel penalty reflects {row['start_distance_km']:.1f} km from the start."
+            f"travel penalty reflects {row['start_distance_km']:.1f} km from the start. "
+            f"Family scores and point contributions: {family_receipt}."
+        )
+        municipal_evidence = (
+            f" MEASURED INDEPENDENT SOURCE: {row['municipal_match_type']} matched "
+            f"{row['municipal_record_id']} ({row['municipal_event_date']}); "
+            f"recent/baseline nearby permits={int(row['permit_count_recent'])}/{int(row['permit_count_baseline'])}, "
+            f"rate ratio={row['permit_rate_ratio']:.2f}."
+            if bool(row["municipal_match"])
+            else " INDEPENDENT-SOURCE MATCH: none within the declared address/proximity rule."
         )
         signals = (
             f"MEASURED: {int(row['local_business_count'])} named commercial neighbours within "
@@ -671,6 +993,7 @@ def build_representative_output(
             f"INFERRED: category×engine need prior={row['adapted_prior']:.2f}. PROXY: same-category saturation="
             f"{row['competitive_saturation_proxy']:.2f}. UNRELIABLE CHANGE PROXY: OSM element-edit recency="
             f"{row['recent_edit_proxy']:.2f}; an OSM edit is not evidence of a business event."
+            f"{municipal_evidence} MARKET-CHANGE FLAG={str(bool(row['market_change_flag'])).lower()}."
         )
         confidence = (
             f"{row['confidence_band']} ({row['confidence_score']:.2f}) — agreement {row['agreement_score']:.2f}, "
@@ -681,6 +1004,8 @@ def build_representative_output(
             "No verified listing, vacancy, ownership, lease-expiry, or decision-maker data is available; intent is inferred.",
             "OSM completeness and edit dates vary and should be confirmed in the field.",
         ]
+        if not bool(row["municipal_match"]):
+            warnings.append("No independent municipal row matched this location under the configured rule.")
         if not str(row.get("address_postcode", "")).strip():
             warnings.append("OSM did not supply a postal code; the street address and municipality are present.")
         rows.append(
@@ -694,7 +1019,12 @@ def build_representative_output(
                 "confidence": confidence,
                 "reasons": reason,
                 "signals/evidence": signals,
-                "data-source references": f"OSM {row['source_url']} | snapshot sha256:{snapshot_hash}",
+                "data-source references": (
+                    f"OSM {row['source_url']} | municipal {row['municipal_source_url']} | "
+                    f"snapshot sha256:{snapshot_hash}"
+                    if bool(row["municipal_match"])
+                    else f"OSM {row['source_url']} | snapshot sha256:{snapshot_hash}"
+                ),
                 "recommended timing": config["sales_playbook"]["timing"][row["category"]],
                 "conversation angle": play["conversation_angle"],
                 "field instruction": play["field_instruction"],
@@ -711,7 +1041,11 @@ def build_representative_output(
 
 
 def write_offline_map(
-    routed: pd.DataFrame, representative_output: pd.DataFrame, config: dict[str, Any], path: Path
+    routed: pd.DataFrame,
+    representative_output: pd.DataFrame,
+    config: dict[str, Any],
+    path: Path,
+    territories: dict[str, Any] | None = None,
 ) -> None:
     center = [float(routed["lat"].mean()), float(routed["lon"].mean())]
     fmap = folium.Map(location=center, zoom_start=13, tiles=None, control_scale=True, prefer_canvas=True)
@@ -722,6 +1056,22 @@ def write_offline_map(
             f'background:#0f2942;color:white;padding:10px 16px;border-radius:6px;font:600 16px Arial;'
             f'box-shadow:0 2px 8px #0004">{title}</div>'
         )
+    )
+    if territories:
+        folium.GeoJson(
+            territories,
+            name="Representative territories",
+            style_function=lambda feature: {
+                "color": "#475569",
+                "weight": 2,
+                "fillColor": "#94a3b8",
+                "fillOpacity": 0.12,
+            },
+            tooltip=folium.GeoJsonTooltip(fields=["representative", "candidate_count"]),
+        ).add_to(fmap)
+    notes_path = Path(config.get("location_notes_path", "data/location_notes.json"))
+    location_notes = (
+        json.loads(notes_path.read_text(encoding="utf-8")) if notes_path.exists() else {}
     )
     start = config["start_location"]
     start_icon = folium.DivIcon(
@@ -756,7 +1106,8 @@ def write_offline_map(
             f"<div style='font:13px Arial;width:340px'><b>{html.escape(str(output['name']))}</b><br>"
             f"{html.escape(str(output['full address']))}<br><b>{html.escape(str(output['most-likely opportunity type']))}</b>"
             f" · score {float(output['priority score']):.2f}<hr>{html.escape(str(output['conversation angle']))}<br><br>"
-            f"<a href='{html.escape(str(row['source_url']))}'>Open OSM source record</a></div>"
+            f"<a href='{html.escape(str(row['source_url']))}'>Open OSM source record</a>"
+            f"<br><b>Saved note:</b> {html.escape(str(location_notes.get(str(row['osm_id']), 'None')))}</div>"
         )
         folium.Marker(
             [float(row["lat"]), float(row["lon"])],
@@ -775,6 +1126,61 @@ def write_offline_map(
     )
     fmap.save(path)
     _inline_folium_dependencies(path)
+
+
+def write_online_map(offline_path: Path, online_path: Path, territories: dict[str, Any]) -> None:
+    """Create an online satellite/drawing variant without weakening the offline artifact."""
+    page = offline_path.read_text(encoding="utf-8")
+    match = re.search(r"var (map_[a-z0-9]+) = L\.map", page)
+    if not match:
+        raise EngineError("could not identify Leaflet map variable for online map")
+    map_name = match.group(1)
+    dependencies = (
+        '<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.css">\n'
+        '<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.draw/1.0.4/leaflet.draw.js"></script>\n'
+    )
+    page = page.replace("</head>", dependencies + "</head>")
+    territory_json = json.dumps(territories, ensure_ascii=False)
+    controls = f"""
+<div id="v3-map-tools" style="position:fixed;top:70px;right:12px;z-index:10000;background:white;padding:9px;border:1px solid #94a3b8;border-radius:5px;font:12px Arial">
+  <b>Territory drawing</b><br><button id="export-drawings">Export GeoJSON</button>
+  <label style="display:block;margin-top:6px">Import <input id="import-drawings" type="file" accept=".json,.geojson"></label>
+  <span>Draw/edit polygons; notes save in this browser.</span>
+</div>
+<script>
+(function() {{
+  var map = {map_name};
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{{z}}/{{y}}/{{x}}', {{
+    maxZoom: 19,
+    attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community'
+  }}).addTo(map);
+  var editable = new L.FeatureGroup().addTo(map);
+  L.geoJSON({territory_json}, {{onEachFeature: function(feature, layer) {{ editable.addLayer(layer); }}}});
+  var saved = localStorage.getItem('cre-territory-drawings-v3');
+  if (saved) L.geoJSON(JSON.parse(saved), {{onEachFeature: function(feature, layer) {{
+    layer.feature = feature; editable.addLayer(layer); if (feature.properties && feature.properties.note) layer.bindPopup(feature.properties.note);
+  }}}});
+  map.addControl(new L.Control.Draw({{edit: {{featureGroup: editable}}, draw: {{polyline: false, marker: false, circle: false, circlemarker: false}}}}));
+  function persist() {{ localStorage.setItem('cre-territory-drawings-v3', JSON.stringify(editable.toGeoJSON())); }}
+  map.on(L.Draw.Event.CREATED, function(event) {{
+    var note = window.prompt('Polygon note (stored only in this browser):', '') || '';
+    event.layer.feature = {{type: 'Feature', properties: {{note: note}}}};
+    if (note) event.layer.bindPopup(note); editable.addLayer(event.layer); persist();
+  }});
+  map.on(L.Draw.Event.EDITED, persist); map.on(L.Draw.Event.DELETED, persist);
+  document.getElementById('export-drawings').onclick = function() {{
+    var blob = new Blob([JSON.stringify(editable.toGeoJSON(), null, 2)], {{type: 'application/geo+json'}});
+    var link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'territory-drawings.geojson'; link.click(); URL.revokeObjectURL(link.href);
+  }};
+  document.getElementById('import-drawings').onchange = function(event) {{
+    var reader = new FileReader(); reader.onload = function() {{ L.geoJSON(JSON.parse(reader.result), {{onEachFeature: function(feature, layer) {{ layer.feature = feature; editable.addLayer(layer); }}}}); persist(); }};
+    if (event.target.files[0]) reader.readAsText(event.target.files[0]);
+  }};
+}})();
+</script>
+"""
+    page = page.replace("</html>", controls + "</html>")
+    online_path.write_text(page, encoding="utf-8")
 
 
 def _inline_folium_dependencies(path: Path) -> None:
@@ -818,7 +1224,7 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
     all_candidates, degraded = load_and_engineer(config)
     feedback = read_feedback(config["feedback_path"])
     feedback_path = Path(config["feedback_path"])
-    roads_path = Path(config["roads_path"])
+    road_paths = [Path(value) for value in config.get("roads_paths", [config["roads_path"]])]
     filtered, counts = apply_pre_score_filters(all_candidates, config, feedback)
     adjustments = feedback_prior_adjustments(config, feedback)
     scored = score_candidates(filtered, config, adjustments)
@@ -830,6 +1236,35 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
     counts["chosen_territory_cluster"] = int(len(territory))
     routed, route_manifest = optimize_route(territory, config)
     representative_output = build_representative_output(routed, config, snapshot_hash)
+
+    from operations import (
+        balanced_territories,
+        build_day_schedule,
+        build_leads_export,
+        build_week_plan,
+        write_geojson,
+        write_ics,
+    )
+
+    day_schedule = build_day_schedule(routed, config)
+    week_plan = build_week_plan(scored, config, feedback)
+    territories, territory_assignments = balanced_territories(scored, config)
+    leads_export = build_leads_export(routed, config)
+    interaction_timeline = feedback.sort_values(
+        ["recorded_at", "representative", "osm_id"]
+    ).reset_index(drop=True)
+
+    from market_change import detect_market_changes
+
+    current_snapshot = pd.read_csv(config["snapshot_path"])
+    previous_path = Path(config.get("previous_snapshot_path") or "")
+    previous_snapshot = (
+        pd.read_csv(previous_path) if str(previous_path) and previous_path.is_file() else None
+    )
+    municipal = pd.read_csv(config["municipal_path"])
+    market_changes, market_change_receipt = detect_market_changes(
+        current_snapshot, previous_snapshot, municipal, config
+    )
 
     snapshot = pd.read_csv(config["snapshot_path"], usecols=["osm_id"])
     join_count = int(routed[["osm_id"]].merge(snapshot, on="osm_id", how="inner", validate="one_to_one").shape[0])
@@ -845,8 +1280,12 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
         "config_sha256": canonical_config_hash(config),
         "snapshot_sha256": snapshot_hash,
         "snapshot_path": str(config["snapshot_path"]),
-        "roads_sha256": sha256_file(roads_path) if roads_path.exists() else None,
-        "roads_path": str(roads_path),
+        "roads": [
+            {"path": str(path), "sha256": sha256_file(path)}
+            for path in road_paths
+            if path.exists()
+        ],
+        "municipal_join": all_candidates.attrs.get("municipal_receipt"),
         "feedback_sha256": sha256_file(feedback_path) if feedback_path.exists() else None,
         "feedback_path": str(feedback_path),
         "feedback_rows": int(len(feedback)),
@@ -862,15 +1301,57 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
             f"{category}|{engine}": values for (category, engine), values in sorted(adjustments.items())
         },
         "eligible_engine_winner_counts": engine_winner_counts,
+        "selected_engine_winner_counts": {
+            str(key): int(value)
+            for key, value in routed["recommended_engine"].value_counts().sort_index().items()
+        },
+        "market_change_flags_selected": int(routed["market_change_flag"].astype(bool).sum()),
+        "market_change_detection": market_change_receipt,
+        "operations": {
+            "day_schedule_rows": int(len(day_schedule)),
+            "day_schedule_within_workday": bool(day_schedule["within_workday"].all()),
+            "week_plan_rows": int(len(week_plan)),
+            "week_plan_business_days": int(week_plan["plan_date"].nunique()),
+            "week_plan_constraints_relaxed": bool(
+                week_plan.attrs.get("concentration_constraints_relaxed", False)
+            ),
+            "resurfaced_visits": int(week_plan["resurfaced"].astype(bool).sum()),
+            "territory_representative_counts": {
+                str(key): int(value)
+                for key, value in territory_assignments["territory_representative"]
+                .value_counts()
+                .sort_index()
+                .items()
+            },
+            "crm_export_rows": int(len(leads_export)),
+            "interaction_timeline_rows": int(len(interaction_timeline)),
+        },
     }
     output_dir = Path("outputs") / str(config["date"])
     if write_outputs:
         output_dir.mkdir(parents=True, exist_ok=True)
         representative_output.to_csv(output_dir / "daily_list.csv", index=False, lineterminator="\n")
-        write_offline_map(routed, representative_output, config, output_dir / "daily_map.html")
+        day_schedule.to_csv(output_dir / "day_schedule.csv", index=False, lineterminator="\n")
+        week_plan.to_csv(output_dir / "week_plan.csv", index=False, lineterminator="\n")
+        leads_export.to_csv(output_dir / "leads_export.csv", index=False, lineterminator="\n")
+        territory_assignments.to_csv(
+            output_dir / "territory_assignments.csv", index=False, lineterminator="\n"
+        )
+        interaction_timeline.to_csv(
+            output_dir / "interaction_timeline.csv", index=False, lineterminator="\n"
+        )
+        write_geojson(territories, output_dir / "territories.geojson")
+        write_ics(day_schedule, output_dir / "daily_route.ics", str(config["representative"]))
+        write_offline_map(
+            routed, representative_output, config, output_dir / "daily_map.html", territories
+        )
+        write_online_map(
+            output_dir / "daily_map.html", output_dir / "daily_map_online.html", territories
+        )
         (output_dir / "run_manifest.json").write_text(
             json.dumps(manifest, indent=2, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8"
         )
+        market_changes.to_csv(output_dir / "market_changes.csv", index=False, lineterminator="\n")
         internal_columns = [
             "osm_id",
             "name",
@@ -888,6 +1369,20 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
             "local_density_score",
             "corridor_access_score",
             "competitive_saturation_proxy",
+            "municipal_match",
+            "municipal_match_type",
+            "municipal_record_id",
+            "municipal_source_url",
+            "permit_count_recent",
+            "permit_count_baseline",
+            "permit_rate_ratio",
+            "market_change_score",
+            "market_change_flag",
         ]
+        internal_columns.extend(
+            f"probability_{engine}" for engine in ENGINE_LABELS
+        )
+        for family in config["scoring_families"]:
+            internal_columns.extend([f"family_{family}", f"contribution_{family}"])
         routed[internal_columns].to_csv(output_dir / "audit_candidates.csv", index=False, lineterminator="\n")
     return RunResult(representative_output, routed, manifest, output_dir)

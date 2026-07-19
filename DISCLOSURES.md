@@ -3,7 +3,8 @@
 ## Real
 
 - 8,342 named commercial OSM records fetched live on 2026-07-18: 5,794 Mississauga and 2,548 Brampton.
-- 4,522 OSM major-road records and 2,911 candidate records with a street number and street name.
+- 9,806 road-centre records: 4,522 OSM/Brampton and 5,284 City of Mississauga street-centre rows; 2,911 candidates have a street number and street name.
+- 24,927 official municipal rows: 16,702 Brampton building permits, 6,000 Mississauga building permits, and 2,225 Mississauga licensed eateries. The independent join matches 5,703 OSM candidates (68.3649%).
 - Every recommendation has a direct OSM record URL and joins by `osm_id` to the committed snapshot.
 - Scoring, filtering, clustering, route optimization, workbook/map generation, manifesting, exclusions, feedback capture, and guarded prior updates execute locally.
 
@@ -22,12 +23,13 @@
 
 ## Incomplete
 
-- No licensed listings, vacancy, ownership, lease, building-permit, business-licence, macroeconomic, foot-traffic, contact, calendar, CRM, or live traffic feed was ingested.
-- The offline map has no basemap tiles; it preserves route geometry, order, popups, colours, start point, and attribution.
+- No licensed property listings, vacancy, ownership, lease-expiry, macroeconomic, foot-traffic, decision-maker, or live-traffic feed was ingested. Municipal permits and Mississauga eatery licences were ingested; the licence source is stale (last modified 2019) and receives no fresh-licence boost.
+- The committed OSM snapshot lacks website/phone fields, so CRM cells are blank. The maintenance fetcher now retains public contact and explicit disused/vacant tags for future snapshots, but no current closure is inferred from a permit status such as Closed or Revoked.
+- The offline map has no basemap tiles; embedded vector geometry is the offline equivalent and preserves route/territory geometry, popups, notes, colours, start point, and attribution. The optional online map uses Esri World Imagery and remote Leaflet.draw assets.
 - The engine has not been field-tested, backtested, calibrated, or proven to improve sales outcomes.
 - Expansion beyond Mississauga and Brampton requires boundary identifiers, new snapshots, and local data-quality review.
-- With all opportunity families enabled, every default-run winner is Leasing — Tenant because of the configured priors and the selected industrial/office corridor. This is disclosed concentration, not a forced quota; choosing a specific `opportunity_types` family makes that family's best engine operative and is acceptance-tested.
+- With all opportunity families enabled, eligible winners span Buyer (159), Investor (1,515), Leasing — Landlord (300), and Leasing — Tenant (937). The selected route contains Buyer (2), Leasing — Landlord (4), and Leasing — Tenant (4), with category/address concentration guards.
 
 These limits are visible in recommendation warnings, the run manifest, registers, validation statement, and operator guide.
 
-- Mississauga major-road data: fetch failed across all Overpass mirrors during snapshot build (see data/source_log.md); roads_demo.csv therefore holds Brampton roads only. The corridor-access signal is degraded for Mississauga candidates; it degrades uniformly so ranking order is preserved, but "nearest major road" distances are not meaningful in this snapshot. Fix: re-run fetch_data.py when Overpass is responsive.
+- Market-change output currently has no prior OSM snapshot for added/removed/category-shift comparison. The manifest says `previous_snapshot_available=false`; the 101 current flags are permit-grid spikes, not observed closures.

@@ -1,0 +1,11 @@
+route_position,name,osm_id,full_address,municipality,arrival_local,departure_local,travel_minutes,dwell_minutes,lat,lon,within_workday
+1,Deeth & Co. LLP Chartered Accountants,node/1352969238,"89 High Street East, Mississauga, ON",Mississauga,2026-07-18T09:14,2026-07-18T09:32,14.4,18.0,43.555436,-79.583213,True
+2,Credit River Dental Centre,node/1352953804,"Unit 3, 114 Lakeshore Road East, Mississauga, ON",Mississauga,2026-07-18T09:32,2026-07-18T09:50,0.3,18.0,43.554219,-79.5832,True
+3,Dentistry in the Village,node/1818454074,"115 Lakeshore Road East, Mississauga, ON",Mississauga,2026-07-18T09:50,2026-07-18T10:08,0.1,18.0,43.5539023,-79.5829156,True
+4,Royal LePage,node/1818454155,"103 Lakeshore Road East, Mississauga, ON",Mississauga,2026-07-18T10:09,2026-07-18T10:27,0.1,18.0,43.5534387,-79.5833708,True
+5,Vrtupay,node/12960201506,"102 Lakeshore Road East, Mississauga, ON",Mississauga,2026-07-18T10:27,2026-07-18T10:45,0.1,18.0,43.5535429,-79.5838775,True
+6,Archtop Coffee and Bar,node/415208016,"91 Lakeshore Road East, Mississauga, ON",Mississauga,2026-07-18T10:45,2026-07-18T11:03,0.1,18.0,43.5530584,-79.583766,True
+7,Molkagtez Mexican Cuisine,node/1818454092,"89 Lakeshore Road East, Mississauga, ON",Mississauga,2026-07-18T11:03,2026-07-18T11:21,0.1,18.0,43.5528437,-79.5840495,True
+8,Lazeez Shawarma,node/1881809159,"85 Lakeshore Road East, Mississauga, ON, L5G 1C9",Mississauga,2026-07-18T11:21,2026-07-18T11:39,0.0,18.0,43.5527962,-79.5841017,True
+9,Gen Cha,node/1881809270,"83 Lakeshore Road East, Mississauga, ON",Mississauga,2026-07-18T11:39,2026-07-18T11:57,0.0,18.0,43.552774,-79.584141,True
+10,Port Credit Therapy Centre,node/3892659282,"12 Front Street South, Mississauga, ON, L5H 2C4",Mississauga,2026-07-18T12:45,2026-07-18T13:03,0.9,18.0,43.5495992,-79.586604,True
