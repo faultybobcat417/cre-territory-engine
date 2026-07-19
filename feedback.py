@@ -141,6 +141,7 @@ def build_record(config: dict[str, Any], recommendation: pd.Series, args: argpar
         "opportunity_type_discovered": discovered,
         "outcome": value("outcome", "Quick outcome", ""),
         "follow_up_due": value("follow_up_due", "Follow-up due (YYYY-MM-DD)", ""),
+        "lease_expiry_date": value("lease_expiry_date", "Lease expiry (YYYY-MM-DD, if field-verified)", ""),
         "checkin_lat": value("checkin_lat", "Check-in latitude", ""),
         "checkin_lon": value("checkin_lon", "Check-in longitude", ""),
         "checkin_at": value("checkin_at", "Check-in timestamp", ""),
@@ -294,6 +295,7 @@ def parser() -> argparse.ArgumentParser:
     result.add_argument("--notes")
     result.add_argument("--outcome")
     result.add_argument("--follow-up-due")
+    result.add_argument("--lease-expiry-date")
     result.add_argument("--checkin-lat")
     result.add_argument("--checkin-lon")
     result.add_argument("--checkin-at")

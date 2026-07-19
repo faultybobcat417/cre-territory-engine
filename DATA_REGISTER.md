@@ -1,5 +1,17 @@
 # Data and Source Register
 
+## v5 accepted sources
+
+- Toronto MLS Business Licences and Permits: 2026-07-18 current CKAN resource; active records only; client/phone fields excluded. Receipt: `data/v5_municipal/toronto/2026-07-19/`.
+- Hamilton Building and Demolition Permits: official OpenHamilton table; receipt exposes its actual latest issue date, 2023-12-22.
+- MiWay, TTC, and HSR GTFS: 15,768 deduplicated official stops in `data/transit_stops_2026-07-19.csv`, with agency/HTTP receipt.
+- OSM municipality snapshots: exact Wikidata identities where established, dated CSV/SHA receipts, ODbL attribution, no synthetic fallback.
+- `data/source_discovery.md` and `data/coverage_matrix.csv`: 19 municipalities x 7 classes. HTTP reachability never promotes DEFER.
+
+The assembled v5 snapshot contains 34,548 canonical businesses across 11 municipalities: Tier 1 30,361; Tier 2 3,081; Tier 3 1,106. Candidate counts by city and all input hashes are in `data/v5_universe/receipt_2026-07-19.json`. The other eight configured municipalities remain explicit zero-count blind spots, not inferred coverage.
+
+`data/vacancy_context.csv` contains only `UNAVAILABLE_NEUTRAL`. Its 0.50 is a missing-evidence neutral, not a measured rate.
+
 | Source | Contribution | Refresh | Coverage | Reliability and limitations | Licence/access | Failure behaviour |
 |---|---|---|---|---|---|---|
 | OpenStreetMap via Overpass | Named commercial POIs, categories, coordinates, address tags, OSM identifiers, edit timestamps, anchors | Online maintenance refresh; offline daily snapshot | 5,794 Mississauga + 2,548 Brampton records fetched 2026-07-18 | Broad public coverage; volunteer-maintained; addresses and classification vary; no ownership, lease, vacancy, financial, or decision-maker facts; edit timestamp is not a business event | ODbL; data © OpenStreetMap contributors; source URL retained per row | Three mirrors tried in order. A refresh is rejected below 500 rows, when either requested municipality is empty, or on identity/coordinate checks. Existing verified demo snapshot remains the offline fallback. |

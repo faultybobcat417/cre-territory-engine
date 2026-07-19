@@ -1,0 +1,69 @@
+municipalities:
+  - name: Mississauga
+    tier: 1
+    adapter: legacy_mississauga_arcgis
+    wikidata_id: Q50816
+    portal_url: https://data.mississauga.ca/
+    sources:
+      licences: {verdict: INGEST, url: https://services6.arcgis.com/hM5ymMLbxIyWTjn2/arcgis/rest/services/Mississauga_Licensed_Eateries/FeatureServer/0, format: ArcGIS REST, licence_status: published municipal terms, update_frequency: source-declared, reliability_grade: B, coverage: licensed eateries}
+      permits: {verdict: INGEST, url: https://services6.arcgis.com/hM5ymMLbxIyWTjn2/arcgis/rest/services/Issued_Building_Permits/FeatureServer/0, format: ArcGIS REST, licence_status: published municipal terms, update_frequency: source-declared, reliability_grade: A, coverage: issued building permits}
+  - name: Brampton
+    tier: 1
+    adapter: legacy_brampton_arcgis
+    wikidata_id: Q44198
+    portal_url: https://geohub.brampton.ca/
+    sources:
+      permits: {verdict: INGEST, url: https://geohub.brampton.ca/datasets/brampton::building-permits, format: ArcGIS REST and CSV, licence_status: municipal open-data policy, update_frequency: source-declared, reliability_grade: A, coverage: building permits}
+  - name: Toronto
+    tier: 1
+    adapter: adapters.toronto
+    wikidata_id: Q172
+    portal_url: https://open.toronto.ca/
+    sources:
+      licences: {verdict: INGEST, url: https://open.toronto.ca/dataset/municipal-licensing-and-standards-business-licences-and-permits/, format: CKAN CSV, licence_status: Open Government Licence - Toronto, update_frequency: daily package refresh observed, reliability_grade: A, coverage: municipal business licence classes}
+      permits: {verdict: INGEST, url: https://open.toronto.ca/dataset/building-permits-active-permits/, format: CKAN CSV, licence_status: Open Government Licence - Toronto, update_frequency: daily package refresh observed, reliability_grade: A, coverage: active building permits}
+      transit: {verdict: INGEST, url: https://open.toronto.ca/dataset/ttc-routes-and-schedules/, format: GTFS ZIP, licence_status: Open Government Licence - Toronto, update_frequency: weekly observed, reliability_grade: A, coverage: TTC stops and schedules}
+  - name: Hamilton
+    tier: 1
+    adapter: adapters.hamilton
+    wikidata_id: Q133116
+    portal_url: https://open.hamilton.ca/
+    sources:
+      permits: {verdict: INGEST, url: https://open.hamilton.ca/datasets/12c2ec7de2d3458c861c699dd724f337, format: ArcGIS REST table, licence_status: City of Hamilton open-data terms, update_frequency: source currently stale after 2023, reliability_grade: B, coverage: building and demolition permits 2017-present by title}
+      transit: {verdict: INGEST, url: https://opendata.hamilton.ca/GTFS-Static/google_transit.zip, format: GTFS ZIP, licence_status: City of Hamilton open-data terms, update_frequency: source-declared, reliability_grade: A, coverage: HSR stops and schedules}
+  - name: Vaughan
+    tier: 1
+    adapter: adapters.vaughan
+    wikidata_id: Q44013
+    portal_url: https://www.vaughan.ca/residential/service-vaughan
+    sources:
+      licences: {verdict: DEFER, url: https://www.vaughan.ca/about-city-vaughan/departments/by-law-and-compliance-licensing-and-permit-services, format: interactive portal, licence_status: no bulk open licence established, update_frequency: unknown, reliability_grade: C, coverage: searchable licensed businesses; no lawful bulk feed established}
+      permits: {verdict: DEFER, url: https://www.vaughan.ca/residential/service-vaughan, format: authenticated portal, licence_status: no bulk open licence established, update_frequency: unknown, reliability_grade: C, coverage: portal only}
+  - name: Markham
+    tier: 1
+    adapter: adapters.markham
+    wikidata_id: Q44016
+    portal_url: https://www.markham.ca/online-services
+    sources:
+      licences: {verdict: DEFER, url: https://www.markham.ca/online-services, format: directory and portal, licence_status: no bulk open licence established, update_frequency: unknown, reliability_grade: C, coverage: business directory/portal only}
+      permits: {verdict: DEFER, url: https://www.markham.ca/online-services, format: public search portal, licence_status: no bulk open licence established, update_frequency: unknown, reliability_grade: C, coverage: portal only}
+  - {name: Oakville, tier: 2, adapter: osm, wikidata_id: Q424984, portal_url: https://exploreoakville.ca/}
+  - {name: Burlington, tier: 2, adapter: osm, wikidata_id: Q34218, portal_url: https://navburl-burlington.opendata.arcgis.com/}
+  - {name: Kitchener, tier: 2, adapter: osm, wikidata_id: Q200166, portal_url: https://open-kitchenergis.opendata.arcgis.com/}
+  - {name: Waterloo, tier: 2, adapter: osm, wikidata_id: Q639408, portal_url: https://data.waterloo.ca/}
+  - {name: Guelph, tier: 2, adapter: osm, wikidata_id: Q504114, portal_url: https://data.open.guelph.ca/}
+  - {name: London, tier: 2, adapter: osm, wikidata_id: Q92561, portal_url: https://opendata.london.ca/}
+  - {name: Ajax, tier: 2, adapter: osm, wikidata_id: Q386567, portal_url: https://opendata.ajax.ca/}
+  - {name: Pickering, tier: 2, adapter: osm, wikidata_id: Q386626, portal_url: https://www.pickering.ca/en/city-hall/open-data.aspx}
+  - {name: Whitby, tier: 2, adapter: osm, wikidata_id: Q386338, portal_url: https://www.whitby.ca/en/town-hall/open-data.aspx}
+  - {name: Oshawa, tier: 2, adapter: osm, wikidata_id: Q211867, portal_url: https://city-of-oshawa-open-data-portal-oshawa.hub.arcgis.com/}
+  - {name: Niagara Falls, tier: 3, adapter: osm_only, wikidata_id: Q274120, portal_url: https://niagaraopendata.ca/}
+  - {name: Barrie, tier: 3, adapter: osm_only, wikidata_id: Q34183, portal_url: https://opendata.barrie.ca/}
+  - {name: Peterborough, tier: 3, adapter: osm_only, wikidata_id: Q776930, portal_url: https://www.peterborough.ca/en/city-hall/open-data.aspx}
+
+dataset_classes: [licences, permits, planning_applications, bia_directories, vacancy_registers, zoning, transit]
+
+external_context:
+  - {name: Statistics Canada Canadian Business Counts, url: https://www.statcan.gc.ca/en/subjects-start/business_industry_and_trade/business_counts, decision: DEFER-calibration-download, licence_status: Statistics Canada Open Licence, purpose: municipal density calibration}
+  - {name: CMHC Housing Market Information Portal, url: https://www03.cmhc-schl.gc.ca/hmip-pimh/en, decision: DEFER-context-not-candidate-source, licence_status: Government of Canada open-government terms to verify per table, purpose: rental/vacancy market context}
+  - {name: OpenStreetMap, url: https://www.openstreetmap.org/copyright, decision: INGEST, licence_status: ODbL 1.0, purpose: named commercial locations and fallback transit stops}

@@ -1,5 +1,11 @@
 # Architecture
 
+## v5 data flow
+
+`municipalities.yaml` drives discovery and adapters. Each accepted adapter emits a dated normalized CSV plus JSON receipt. `assemble_universe.py` combines city OSM snapshots, removes exact IDs, performs conservative same-name/address-or-100m dedupe, and emits a merge log. `signals.py` joins expiry, GTFS transit, vacancy state, and chain flags before config-declared families score candidates.
+
+Outputs have three levels: complete scored universe, non-overlapping rep books/manager aggregates, and the routed ten plus INTEL. The workbook consumes CSV contracts; an independent OOXML validator checks every table part. `history.py` appends by run date to SQLite. Health, calibration, attribution, privacy, and compliance remain separate fail-loud gates.
+
 ```mermaid
 flowchart LR
     A["Online maintenance: Overpass + municipal portals"] --> B["Validated dated OSM snapshot"]

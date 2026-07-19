@@ -1,0 +1,362 @@
+{
+  "candidate_counts": {
+    "address_filter": 18405,
+    "asset_class_filter": 34173,
+    "chosen_territory_cluster": 10,
+    "feedback_exclusions": 18405,
+    "minimum_confidence_filter": 18405,
+    "municipality_filter": 34548,
+    "operational_status_filter": 33855,
+    "operator_exclusions": 18405,
+    "opportunity_type_filter": 18405,
+    "privacy_business_entity_filter": 34173,
+    "snapshot_loaded": 34548,
+    "travel_radius_filter": 18405
+  },
+  "config_sha256": "9b50c474d0b42b7728b64d4f75a02bae5b1ef2af7d407e177573b9c054206212",
+  "degraded_sources": [
+    "commercial_vacancy_context_incomplete",
+    "lease_expiry_field_observations_unavailable",
+    "listing_and_vacancy_signals_unavailable"
+  ],
+  "eligible_engine_winner_counts": {
+    "buyer": 982,
+    "investor": 9469,
+    "leasing_landlord": 2088,
+    "leasing_tenant": 5840,
+    "seller": 26
+  },
+  "feedback_adjustments_applied": {},
+  "feedback_path": "data/feedback_log.csv",
+  "feedback_rows": 0,
+  "feedback_sha256": "c0478ed30dca973fc2796d94d06e3a10dad9d494c40e73158334c1308d7b1b12",
+  "generated_at": "2026-07-19T08:00:00-04:00",
+  "market_change_detection": {
+    "change_counts": {
+      "permit_spike": 96
+    },
+    "current_rows": 34548,
+    "municipal_rows": 106231,
+    "previous_rows": 0,
+    "previous_snapshot_available": false
+  },
+  "market_change_flags_selected": 0,
+  "municipal_join": {
+    "candidate_rows": 34548,
+    "licence_address_matches": 4043,
+    "match_radius_km": 0.1,
+    "match_rate_pct": 21.5874,
+    "matched_candidates": 7458,
+    "path": "data/v5_municipal_all_2026-07-19.csv",
+    "permit_proximity_matches": 3610,
+    "rows": 106231,
+    "sha256": "6f89443fadcf46f7abb39e25effb9ce8a59867a994d913a693be7dc08bb6cec3"
+  },
+  "operations": {
+    "assignment_load_range": 0,
+    "assignment_zero_overlap": true,
+    "crm_export_rows": 10,
+    "day_schedule_rows": 10,
+    "day_schedule_within_workday": true,
+    "full_candidate_universe_rows": 34173,
+    "intel_rows": 10,
+    "interaction_timeline_rows": 0,
+    "overdue_follow_ups": 0,
+    "rep_daily_route_counts": {
+      "East Territory Rep": 10,
+      "West Territory Rep": 10
+    },
+    "rep_daily_route_rows": 20,
+    "rep_daily_routes_zero_overlap": true,
+    "resurfaced_visits": 0,
+    "territory_representative_counts": {
+      "East Territory Rep": 25,
+      "West Territory Rep": 25
+    },
+    "week_plan_business_days": 5,
+    "week_plan_constraints_relaxed": false,
+    "week_plan_rows": 50
+  },
+  "priority_scores_route_order": [
+    64.75960903,
+    64.79863692,
+    61.87183683,
+    63.21750455,
+    63.63516114,
+    61.50026598,
+    66.52954294,
+    61.91621857,
+    60.56242308,
+    61.44354618
+  ],
+  "recommendation_osm_ids": [
+    "node/939059790",
+    "node/4707639890",
+    "node/11787525893",
+    "node/4209107924",
+    "node/694308044",
+    "way/299944185",
+    "node/7140125378",
+    "way/32878956",
+    "way/138283950",
+    "node/12148082673"
+  ],
+  "representative": "Southern Ontario V5 Field Rep",
+  "roads": [
+    {
+      "path": "data/roads_demo.csv",
+      "sha256": "a0a53866bcb3bfc5c1a46267e5958969d8c5030b9bed53cb9db2a0b38d00f0a9"
+    },
+    {
+      "path": "data/roads_mississauga_2026-07-19.csv",
+      "sha256": "34ee8749f4ce32356e3543b1e3879bbbf51aa99392355e6b36b60cfb3cc6f646"
+    }
+  ],
+  "route": {
+    "estimated_driving_km": 10.124,
+    "estimated_total_minutes": 199.0,
+    "straight_line_route_km": 8.1
+  },
+  "run_date": "2026-07-19",
+  "seed": 20260718,
+  "selected_engine_winner_counts": {
+    "buyer": 4,
+    "investor": 2,
+    "leasing_landlord": 1,
+    "leasing_tenant": 3
+  },
+  "snapshot_join_verified": 10,
+  "snapshot_path": "data/v5_universe/snapshot_2026-07-19.csv",
+  "snapshot_sha256": "f008a5227bf7e609791b6c672c84302fb7a2a20ffe790d26e17f5813a018d7ed",
+  "territory": {
+    "chosen_cluster": 11,
+    "chosen_cluster_utility": 630.071637,
+    "clusters": [
+      {
+        "candidates": 494,
+        "centroid_start_km": 87.1056,
+        "cluster": 0,
+        "eligible": true,
+        "top_n_utility": 319.296451
+      },
+      {
+        "candidates": 1140,
+        "centroid_start_km": 9.5012,
+        "cluster": 1,
+        "eligible": true,
+        "top_n_utility": 494.327784
+      },
+      {
+        "candidates": 735,
+        "centroid_start_km": 69.4811,
+        "cluster": 2,
+        "eligible": true,
+        "top_n_utility": 358.208664
+      },
+      {
+        "candidates": 853,
+        "centroid_start_km": 41.8601,
+        "cluster": 3,
+        "eligible": true,
+        "top_n_utility": 374.756023
+      },
+      {
+        "candidates": 736,
+        "centroid_start_km": 23.7834,
+        "cluster": 4,
+        "eligible": true,
+        "top_n_utility": 388.447772
+      },
+      {
+        "candidates": 195,
+        "centroid_start_km": 70.5038,
+        "cluster": 5,
+        "eligible": true,
+        "top_n_utility": 325.599635
+      },
+      {
+        "candidates": 577,
+        "centroid_start_km": 7.524,
+        "cluster": 6,
+        "eligible": true,
+        "top_n_utility": 554.570606
+      },
+      {
+        "candidates": 646,
+        "centroid_start_km": 15.8878,
+        "cluster": 7,
+        "eligible": true,
+        "top_n_utility": 476.725136
+      },
+      {
+        "candidates": 463,
+        "centroid_start_km": 13.549,
+        "cluster": 8,
+        "eligible": true,
+        "top_n_utility": 557.59743
+      },
+      {
+        "candidates": 2668,
+        "centroid_start_km": 20.6953,
+        "cluster": 9,
+        "eligible": true,
+        "top_n_utility": 412.144514
+      },
+      {
+        "candidates": 429,
+        "centroid_start_km": 31.864,
+        "cluster": 10,
+        "eligible": true,
+        "top_n_utility": 366.074995
+      },
+      {
+        "candidates": 628,
+        "centroid_start_km": 1.0194,
+        "cluster": 11,
+        "eligible": true,
+        "top_n_utility": 630.071637
+      },
+      {
+        "candidates": 609,
+        "centroid_start_km": 30.3439,
+        "cluster": 12,
+        "eligible": true,
+        "top_n_utility": 354.838742
+      },
+      {
+        "candidates": 1117,
+        "centroid_start_km": 28.2136,
+        "cluster": 13,
+        "eligible": true,
+        "top_n_utility": 389.91853
+      },
+      {
+        "candidates": 651,
+        "centroid_start_km": 71.9254,
+        "cluster": 14,
+        "eligible": true,
+        "top_n_utility": 345.791401
+      },
+      {
+        "candidates": 537,
+        "centroid_start_km": 20.326,
+        "cluster": 15,
+        "eligible": true,
+        "top_n_utility": 404.223028
+      },
+      {
+        "candidates": 2060,
+        "centroid_start_km": 18.0023,
+        "cluster": 16,
+        "eligible": true,
+        "top_n_utility": 434.212472
+      },
+      {
+        "candidates": 549,
+        "centroid_start_km": 27.2162,
+        "cluster": 17,
+        "eligible": true,
+        "top_n_utility": 362.675477
+      },
+      {
+        "candidates": 415,
+        "centroid_start_km": 35.8128,
+        "cluster": 18,
+        "eligible": true,
+        "top_n_utility": 373.577751
+      },
+      {
+        "candidates": 716,
+        "centroid_start_km": 5.4922,
+        "cluster": 19,
+        "eligible": true,
+        "top_n_utility": 606.740897
+      },
+      {
+        "candidates": 419,
+        "centroid_start_km": 4.7448,
+        "cluster": 20,
+        "eligible": true,
+        "top_n_utility": 598.033927
+      },
+      {
+        "candidates": 185,
+        "centroid_start_km": 42.6148,
+        "cluster": 21,
+        "eligible": true,
+        "top_n_utility": 353.717896
+      },
+      {
+        "candidates": 393,
+        "centroid_start_km": 39.0843,
+        "cluster": 22,
+        "eligible": true,
+        "top_n_utility": 351.554444
+      },
+      {
+        "candidates": 397,
+        "centroid_start_km": 19.2388,
+        "cluster": 23,
+        "eligible": true,
+        "top_n_utility": 390.926654
+      },
+      {
+        "candidates": 793,
+        "centroid_start_km": 14.5378,
+        "cluster": 24,
+        "eligible": true,
+        "top_n_utility": 431.249741
+      }
+    ],
+    "number_of_clusters": 25,
+    "selected_address_counts": {
+      "mississauga|100|city|centre|drive": 2,
+      "mississauga|100|queensway|west|l5b": 1,
+      "mississauga|2|robert|speck|parkway": 1,
+      "mississauga|3038|hurontario|street": 1,
+      "mississauga|3355|hurontario|street": 1,
+      "mississauga|3378|mavis|road|l5c": 1,
+      "mississauga|3446|mavis|road|l5c": 1,
+      "mississauga|715|central|parkway|west": 1,
+      "mississauga|719|central|parkway|west": 1
+    },
+    "selected_category_counts": {
+      "food_service": 3,
+      "industrial/warehouse": 2,
+      "medical": 3,
+      "office": 1,
+      "retail": 1
+    },
+    "selection_constraints": {
+      "max_per_address": 2,
+      "max_per_category": 4,
+      "max_per_engine": 10
+    }
+  },
+  "v5_signals": {
+    "chain": {
+      "brand_tagged": 3109,
+      "flagged_candidates": 3836,
+      "repeated_name_flagged": 727
+    },
+    "lease_expiry": {
+      "accepted_field_records": 0,
+      "matched_candidates": 0
+    },
+    "transit": {
+      "candidate_distance_coverage": 34548,
+      "path": "data/transit_stops_2026-07-19.csv",
+      "sources": [
+        "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/7795b45e-e65a-4465-81fc-c36b9dfff169/resource/cfb6b2b8-6191-41e3-bda1-b175c51148cb/download/opendata_ttc_schedules.zip",
+        "https://opendata.hamilton.ca/GTFS-Static/google_transit.zip",
+        "https://www.miapp.ca/GTFS/google_transit.zip"
+      ],
+      "stops": 15768
+    },
+    "vacancy": {
+      "contexts": 6,
+      "measured_candidate_contexts": 0,
+      "path": "data/vacancy_context.csv"
+    }
+  }
+}

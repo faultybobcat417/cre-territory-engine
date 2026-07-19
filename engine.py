@@ -83,6 +83,7 @@ FEEDBACK_COLUMNS = [
     "incorrect_recommendation",
     "outcome",
     "follow_up_due",
+    "lease_expiry_date",
     "checkin_lat",
     "checkin_lon",
     "checkin_at",
@@ -99,6 +100,18 @@ class EngineError(RuntimeError):
     """Raised for operator-actionable configuration or data failures."""
 
 
+PERSON_NAME_PATTERNS = [
+    re.compile(r"\b(?:mr|mrs|ms|miss|dr)\.?\s+", re.I),
+    re.compile(r"\b[A-Z][A-Z'-]+,\s*[A-Z][a-z'-]+\b"),
+    re.compile(r"\b(?:law office of|dentistry of|clinic of)\s+[A-Z][a-z]+\s+[A-Z][a-z]+\b", re.I),
+]
+
+
+def appears_personal_name(value: Any) -> bool:
+    """Conservative output guard for explicit individual-name forms."""
+    return any(pattern.search(str(value or "")) for pattern in PERSON_NAME_PATTERNS)
+
+
 @dataclass
 class RunResult:
     recommendations: pd.DataFrame
@@ -112,6 +125,21 @@ def load_config(path: str | Path) -> dict[str, Any]:
     config = yaml.safe_load(path.read_text(encoding="utf-8"))
     if not isinstance(config, dict):
         raise EngineError("config file must contain a YAML mapping")
+    extends = config.pop("extends", None)
+    if extends:
+        base_path = (path.parent / str(extends)).resolve()
+        base = load_config(base_path)
+
+        def merge(left: dict[str, Any], right: dict[str, Any]) -> dict[str, Any]:
+            result = dict(left)
+            for key, value in right.items():
+                if isinstance(value, dict) and isinstance(result.get(key), dict):
+                    result[key] = merge(result[key], value)
+                else:
+                    result[key] = value
+            return result
+
+        config = merge(base, config)
     required = {
         "date",
         "representative",
@@ -448,7 +476,9 @@ def add_municipal_signals(
     return frame, receipt
 
 
-def load_and_engineer(config: dict[str, Any]) -> tuple[pd.DataFrame, list[str]]:
+def load_and_engineer(
+    config: dict[str, Any], feedback: pd.DataFrame | None = None
+) -> tuple[pd.DataFrame, list[str]]:
     snapshot_path = Path(config["snapshot_path"])
     if not snapshot_path.exists():
         raise EngineError(f"snapshot not found: {snapshot_path}; run fetch_data.py once while online")
@@ -477,6 +507,9 @@ def load_and_engineer(config: dict[str, Any]) -> tuple[pd.DataFrame, list[str]]:
         raise EngineError("snapshot contains null business names")
     if not (frame["lat"].between(42.5, 44.5) & frame["lon"].between(-81.5, -78.5)).all():
         raise EngineError("snapshot contains coordinates outside the configured Southern Ontario sanity bounds")
+    for optional_text_column in ("website", "phone", "email", "opening_hours", "brand"):
+        if optional_text_column not in frame:
+            frame[optional_text_column] = ""
 
     degraded: list[str] = ["listing_and_vacancy_signals_unavailable"]
     as_of = pd.Timestamp(str(config["date"]), tz="UTC") + pd.Timedelta(hours=23, minutes=59)
@@ -560,6 +593,16 @@ def load_and_engineer(config: dict[str, Any]) -> tuple[pd.DataFrame, list[str]]:
         degraded.append("municipal_open_data_unavailable")
     else:
         frame.attrs["municipal_receipt"] = municipal_receipt
+    from signals import add_v5_signals
+
+    frame, v5_degraded, v5_receipt = add_v5_signals(
+        frame,
+        config,
+        feedback if feedback is not None else pd.DataFrame(columns=FEEDBACK_COLUMNS),
+        as_of,
+    )
+    degraded.extend(v5_degraded)
+    frame.attrs["v5_signal_receipt"] = v5_receipt
     # The denominator also includes listing/vacancy and direct ownership/lease evidence,
     # which are deliberately absent and therefore cannot score as covered.
     coverage = config["signal_engineering"]
@@ -579,6 +622,8 @@ def apply_pre_score_filters(
     counts: dict[str, int] = {"snapshot_loaded": int(len(frame))}
     work = frame[frame["municipality"].isin(config["municipalities"])].copy()
     counts["municipality_filter"] = int(len(work))
+    work = work[~work["name"].map(appears_personal_name)]
+    counts["privacy_business_entity_filter"] = int(len(work))
     work = work[work["category"].isin(config["asset_classes"])]
     work = work[~work["category"].isin(config.get("excluded_industries", []))]
     counts["asset_class_filter"] = int(len(work))
@@ -669,6 +714,10 @@ def score_candidates(
             "freshness_score": frame["freshness_score"].to_numpy(dtype=float),
             "permit_freshness_score": frame["permit_freshness_score"].to_numpy(dtype=float),
             "category_mandate_value": values,
+            "lease_expiry_score": frame.get("lease_expiry_score", pd.Series(0.0, index=frame.index)).to_numpy(dtype=float),
+            "transit_access_score": frame.get("transit_access_score", pd.Series(0.0, index=frame.index)).to_numpy(dtype=float),
+            "vacancy_context_score": frame.get("vacancy_context_score", pd.Series(0.5, index=frame.index)).to_numpy(dtype=float),
+            "corporate_playbook_fit": frame.get("corporate_playbook_fit", pd.Series(0.0, index=frame.index)).to_numpy(dtype=float),
             "normalized_travel_cost": np.clip(
                 frame["start_distance_km"].to_numpy(dtype=float)
                 / float(config["geography"]["travel_cost_normalization_km"]),
@@ -783,6 +832,16 @@ def score_candidates(
     )
     for engine in ENGINE_LABELS:
         work[f"score_{engine}"] = score_matrix[engine]
+    risk = config.get("risk_adjusted_ranking", {})
+    uncertainty = np.maximum(1.0 - work["confidence_score"].to_numpy(dtype=float), float(risk.get("uncertainty_floor", 0.08)))
+    work["uncertainty_index"] = uncertainty
+    work["risk_adjusted_score"] = work["priority_score"].to_numpy(dtype=float) / uncertainty
+    mode = str(risk.get("primary_mode", "expected_value"))
+    if mode not in {"expected_value", "risk_adjusted"}:
+        raise EngineError("risk_adjusted_ranking.primary_mode must be expected_value or risk_adjusted")
+    work["ranking_score"] = (
+        work["risk_adjusted_score"] if mode == "risk_adjusted" else work["priority_score"]
+    )
     return work
 
 
@@ -826,6 +885,7 @@ def select_daily_territory(
     best_utility = -float("inf")
     cluster_receipt: list[dict[str, Any]] = []
     constraints = config["selection_constraints"]
+    rank_column = "ranking_score" if "ranking_score" in work.columns else "priority_score"
 
     def diverse_top(group: pd.DataFrame) -> pd.DataFrame:
         chosen: list[Any] = []
@@ -833,7 +893,7 @@ def select_daily_territory(
         category_counts: dict[str, int] = {}
         engine_counts: dict[str, int] = {}
         for index, row in group.sort_values(
-            ["priority_score", "osm_id"], ascending=[False, True]
+            [rank_column, "osm_id"], ascending=[False, True]
         ).iterrows():
             address = normalize_address_key(row["full_address"], row["municipality"])
             category = str(row["category"])
@@ -859,7 +919,7 @@ def select_daily_territory(
         centroid_lat = float(top["lat"].mean())
         centroid_lon = float(top["lon"].mean())
         start_distance = float(haversine_km(start["lat"], start["lon"], centroid_lat, centroid_lon))
-        utility = float(top["priority_score"].sum()) - float(
+        utility = float(top[rank_column].sum()) - float(
             config["geography"]["cluster_start_penalty_per_km"]
         ) * start_distance
         eligible = len(top) == n
@@ -1026,8 +1086,16 @@ def build_representative_output(
                     else f"OSM {row['source_url']} | snapshot sha256:{snapshot_hash}"
                 ),
                 "recommended timing": config["sales_playbook"]["timing"][row["category"]],
-                "conversation angle": play["conversation_angle"],
-                "field instruction": play["field_instruction"],
+                "conversation angle": (
+                    f"For {row['name']} ({row['category']}), {play['conversation_angle']} "
+                    f"Ground the opening in its {int(row['local_business_count'])}-location local commercial set, "
+                    f"{row['anchor_distance_km']:.2f} km anchor distance, and {row['competitive_saturation_proxy']:.2f} saturation proxy."
+                ),
+                "field instruction": (
+                    f"At {row['full_address']}, {play['field_instruction']} "
+                    f"Verify source record {row['osm_id']} and capture lease expiry; municipal evidence="
+                    f"{row['municipal_record_id'] or 'none'} dated {row['municipal_event_date'] or 'not available'}."
+                ),
                 "uncertainty/warning": " ".join(warnings),
                 "route position": int(row["route_position"]),
             }
@@ -1046,6 +1114,7 @@ def write_offline_map(
     config: dict[str, Any],
     path: Path,
     territories: dict[str, Any] | None = None,
+    universe: pd.DataFrame | None = None,
 ) -> None:
     center = [float(routed["lat"].mean()), float(routed["lon"].mean())]
     fmap = folium.Map(location=center, zoom_start=13, tiles=None, control_scale=True, prefer_canvas=True)
@@ -1069,6 +1138,23 @@ def write_offline_map(
             },
             tooltip=folium.GeoJsonTooltip(fields=["representative", "candidate_count"]),
         ).add_to(fmap)
+    if universe is not None and not universe.empty:
+        universe_layer = folium.FeatureGroup(name="All scored candidates (canvas)", show=False)
+        routed_ids = set(routed["osm_id"].astype(str))
+        for row in universe.itertuples(index=False):
+            if str(row.osm_id) in routed_ids:
+                continue
+            folium.CircleMarker(
+                [float(row.lat), float(row.lon)],
+                radius=2,
+                color="#64748b",
+                weight=0,
+                fill=True,
+                fill_color="#64748b",
+                fill_opacity=0.42,
+                tooltip=f"{html.escape(str(row.name))} — {html.escape(str(row.municipality))}",
+            ).add_to(universe_layer)
+        universe_layer.add_to(fmap)
     notes_path = Path(config.get("location_notes_path", "data/location_notes.json"))
     location_notes = (
         json.loads(notes_path.read_text(encoding="utf-8")) if notes_path.exists() else {}
@@ -1116,6 +1202,7 @@ def write_offline_map(
             popup=folium.Popup(popup, max_width=380),
         ).add_to(fmap)
     folium.PolyLine(route_points, color="#0f2942", weight=4, opacity=0.82, dash_array="8 6").add_to(fmap)
+    folium.LayerControl(collapsed=False).add_to(fmap)
     fmap.fit_bounds(route_points, padding=(40, 40))
     fmap.get_root().html.add_child(
         Element(
@@ -1131,6 +1218,10 @@ def write_offline_map(
 def write_online_map(offline_path: Path, online_path: Path, territories: dict[str, Any]) -> None:
     """Create an online satellite/drawing variant without weakening the offline artifact."""
     page = offline_path.read_text(encoding="utf-8")
+    page = page.replace(
+        "Offline geometry view — no basemap tiles.",
+        "Online satellite view — internet connection required for Esri imagery.",
+    )
     match = re.search(r"var (map_[a-z0-9]+) = L\.map", page)
     if not match:
         raise EngineError("could not identify Leaflet map variable for online map")
@@ -1221,12 +1312,18 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
     config_path = Path(config_path)
     config = load_config(config_path)
     snapshot_hash = sha256_file(config["snapshot_path"])
-    all_candidates, degraded = load_and_engineer(config)
     feedback = read_feedback(config["feedback_path"])
+    all_candidates, degraded = load_and_engineer(config, feedback)
     feedback_path = Path(config["feedback_path"])
     road_paths = [Path(value) for value in config.get("roads_paths", [config["roads_path"]])]
     filtered, counts = apply_pre_score_filters(all_candidates, config, feedback)
     adjustments = feedback_prior_adjustments(config, feedback)
+    universe_base = all_candidates[
+        all_candidates["municipality"].isin(config["municipalities"])
+        & all_candidates["category"].isin(config["asset_classes"])
+        & ~all_candidates["name"].map(appears_personal_name)
+    ].copy()
+    universe_scored = score_candidates(universe_base, config, adjustments)
     scored = score_candidates(filtered, config, adjustments)
     engine_winner_counts = {
         str(key): int(value) for key, value in scored["recommended_engine"].value_counts().sort_index().items()
@@ -1248,11 +1345,80 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
 
     day_schedule = build_day_schedule(routed, config)
     week_plan = build_week_plan(scored, config, feedback)
-    territories, territory_assignments = balanced_territories(scored, config)
+    territories, _legacy_assignments = balanced_territories(scored, config)
+    from people import assign_territories, build_rep_daily_routes, load_reps, manager_rollup
+
+    rep_profiles, rep_settings = load_reps(str(config.get("reps_path", "reps.yaml")))
+    territory_assignments = assign_territories(
+        scored,
+        rep_profiles,
+        region=str(rep_settings.get("region", "Southern Ontario")),
+        per_rep=25,
+    )
+    rep_daily_routes = build_rep_daily_routes(territory_assignments, daily_count=10)
+    manager_rollup_frame, review_queue = manager_rollup(territory_assignments, feedback)
     leads_export = build_leads_export(routed, config)
     interaction_timeline = feedback.sort_values(
         ["recorded_at", "representative", "osm_id"]
     ).reset_index(drop=True)
+
+    route_lookup = routed.set_index("osm_id")["route_position"].to_dict()
+    eligible_ids = set(scored["osm_id"].astype(str))
+    candidate_export = universe_scored.copy()
+    candidate_export["IN_ROUTE"] = candidate_export["osm_id"].astype(str).isin(route_lookup)
+    candidate_export["route_position"] = candidate_export["osm_id"].astype(str).map(route_lookup).fillna(0).astype(int)
+    candidate_export["eligible_for_daily_selection"] = candidate_export["osm_id"].astype(str).isin(eligible_ids)
+    candidate_export["rank"] = candidate_export["ranking_score"].rank(method="first", ascending=False).astype(int)
+    tier_lookup = {"Mississauga": 1, "Brampton": 1, "Toronto": 1, "Hamilton": 1, "Vaughan": 1, "Markham": 1, "Niagara Falls": 3, "Barrie": 3, "Peterborough": 3}
+    candidate_export["coverage_tier"] = candidate_export["municipality"].map(tier_lookup).fillna(2).astype(int)
+    candidate_columns = [
+        "rank", "IN_ROUTE", "route_position", "osm_id", "name", "full_address", "municipality",
+        "coverage_tier", "category", "recommended_engine", "priority_score", "risk_adjusted_score",
+        "uncertainty_index", "confidence_score", "confidence_band", "eligible_for_daily_selection",
+        "lease_expiry_date", "lease_expiry_score", "transit_distance_km", "transit_access_score",
+        "vacancy_context_status", "vacancy_context_score", "chain_flag", "chain_basis", "website", "phone",
+        "source_url", "municipal_source_url",
+    ]
+    candidate_export = candidate_export.sort_values(["rank", "osm_id"])[candidate_columns]
+
+    intel_rows = []
+    for _, row in routed.sort_values("route_position").iterrows():
+        contributions = {family: float(row[f"contribution_{family}"]) for family in config["scoring_families"] if family != "cost"}
+        strongest = max(contributions, key=contributions.get)
+        weakest = min(contributions, key=contributions.get)
+        raw_website = row.get("website", "")
+        website = "" if pd.isna(raw_website) else str(raw_website).strip()
+        if website.casefold() in {"nan", "none", "null"}:
+            website = ""
+        research = [f"Verify OSM record {row['source_url']}"]
+        research.append(f"Review business website {website}" if website else f"Find and verify the official website for {row['name']}")
+        research.extend([
+            f"Search LinkedIn for the company page, not an individual: {row['name']}",
+            f"Review public business reviews for space or access themes at {row['full_address']}",
+            f"Check {row['municipality']} BIA/news sources for this exact operating name",
+        ])
+        intel_rows.append(
+            {
+                "route_position": int(row["route_position"]),
+                "osm_id": row["osm_id"],
+                "business": row["name"],
+                "address": row["full_address"],
+                "recommended_engine": row["recommended_engine"],
+                "priority_score": round(float(row["priority_score"]), 3),
+                "risk_adjusted_score": round(float(row["risk_adjusted_score"]), 3),
+                "strongest_consensus": f"{strongest} contributes {contributions[strongest]:+.2f} points; local density={int(row['local_business_count'])}, transit={row['transit_distance_km']:.2f} km",
+                "biggest_gap": f"{weakest} contributes {contributions[weakest]:+.2f}; vacancy status={row['vacancy_context_status']}; expiry={row['lease_expiry_date'] or 'not captured'}",
+                "chain_playbook": "Corporate playbook: verify local-vs-corporate real-estate authority." if bool(row["chain_flag"]) else "Local playbook: verify the on-site property decision-maker.",
+                "permit_specific": f"{row['municipal_record_id'] or 'no matched permit/licence'} | {row['municipal_event_date'] or 'no source date'}",
+                "research_steps": " | ".join(research),
+            }
+        )
+    intel = pd.DataFrame(intel_rows)
+    expiry_dataset = feedback[
+        feedback.get("lease_expiry_date", pd.Series("", index=feedback.index)).astype(str).str.strip().ne("")
+        & feedback["evidence_status"].astype(str).str.upper().eq("FIELD_OBSERVED")
+        & ~feedback["quarantined"].astype(str).str.casefold().isin({"true", "1", "yes"})
+    ][["recorded_at", "representative", "osm_id", "business_name", "category", "lease_expiry_date", "evidence_status"]].copy()
 
     from market_change import detect_market_changes
 
@@ -1261,7 +1427,7 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
     previous_snapshot = (
         pd.read_csv(previous_path) if str(previous_path) and previous_path.is_file() else None
     )
-    municipal = pd.read_csv(config["municipal_path"])
+    municipal = pd.read_csv(config["municipal_path"], low_memory=False)
     market_changes, market_change_receipt = detect_market_changes(
         current_snapshot, previous_snapshot, municipal, config
     )
@@ -1286,6 +1452,7 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
             if path.exists()
         ],
         "municipal_join": all_candidates.attrs.get("municipal_receipt"),
+        "v5_signals": all_candidates.attrs.get("v5_signal_receipt"),
         "feedback_sha256": sha256_file(feedback_path) if feedback_path.exists() else None,
         "feedback_path": str(feedback_path),
         "feedback_rows": int(len(feedback)),
@@ -1316,6 +1483,7 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
                 week_plan.attrs.get("concentration_constraints_relaxed", False)
             ),
             "resurfaced_visits": int(week_plan["resurfaced"].astype(bool).sum()),
+            "overdue_follow_ups": int(week_plan["overdue_follow_up"].astype(bool).sum()),
             "territory_representative_counts": {
                 str(key): int(value)
                 for key, value in territory_assignments["territory_representative"]
@@ -1325,6 +1493,16 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
             },
             "crm_export_rows": int(len(leads_export)),
             "interaction_timeline_rows": int(len(interaction_timeline)),
+            "full_candidate_universe_rows": int(len(candidate_export)),
+            "intel_rows": int(len(intel)),
+            "assignment_zero_overlap": not territory_assignments["osm_id"].duplicated().any(),
+            "assignment_load_range": int(territory_assignments.groupby("territory_representative").size().max() - territory_assignments.groupby("territory_representative").size().min()),
+            "rep_daily_route_rows": int(len(rep_daily_routes)),
+            "rep_daily_route_counts": {
+                str(key): int(value)
+                for key, value in rep_daily_routes.groupby("territory_representative")["osm_id"].nunique().sort_index().items()
+            },
+            "rep_daily_routes_zero_overlap": not rep_daily_routes["osm_id"].duplicated().any(),
         },
     }
     output_dir = Path("outputs") / str(config["date"])
@@ -1334,16 +1512,22 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
         day_schedule.to_csv(output_dir / "day_schedule.csv", index=False, lineterminator="\n")
         week_plan.to_csv(output_dir / "week_plan.csv", index=False, lineterminator="\n")
         leads_export.to_csv(output_dir / "leads_export.csv", index=False, lineterminator="\n")
+        candidate_export.to_csv(output_dir / "candidates.csv", index=False, lineterminator="\n")
+        intel.to_csv(output_dir / "intel.csv", index=False, lineterminator="\n")
+        expiry_dataset.to_csv(output_dir / "lease_expiries.csv", index=False, lineterminator="\n")
+        manager_rollup_frame.to_csv(output_dir / "manager_rollup.csv", index=False, lineterminator="\n")
+        review_queue.to_csv(output_dir / "review_queue.csv", index=False, lineterminator="\n")
         territory_assignments.to_csv(
             output_dir / "territory_assignments.csv", index=False, lineterminator="\n"
         )
+        rep_daily_routes.to_csv(output_dir / "rep_daily_routes.csv", index=False, lineterminator="\n")
         interaction_timeline.to_csv(
             output_dir / "interaction_timeline.csv", index=False, lineterminator="\n"
         )
         write_geojson(territories, output_dir / "territories.geojson")
         write_ics(day_schedule, output_dir / "daily_route.ics", str(config["representative"]))
         write_offline_map(
-            routed, representative_output, config, output_dir / "daily_map.html", territories
+            routed, representative_output, config, output_dir / "daily_map.html", territories, universe_scored
         )
         write_online_map(
             output_dir / "daily_map.html", output_dir / "daily_map_online.html", territories

@@ -1,0 +1,33 @@
+{
+  "inputs": [
+    {
+      "path": "data/municipal_2026-07-19.csv",
+      "rows": 24927,
+      "sha256": "48b32367821335861cb08ad5aadfb2f749c30f5d0260991f2f46c9509591e09a"
+    },
+    {
+      "path": "data/v5_municipal/toronto/2026-07-19/municipal.csv",
+      "rows": 29458,
+      "sha256": "c762bfdfe33fbf17b6b8543a0047f79a33f6fc3ef6aef4563db454418e5e4698"
+    },
+    {
+      "path": "data/v5_municipal/hamilton/2026-07-19/municipal.csv",
+      "rows": 51846,
+      "sha256": "cf30fb06de792e372c2ddda0d5f4c528f16e28d240a1be137078476e9bf8e051"
+    }
+  ],
+  "municipality_counts": {
+    "Brampton": 16702,
+    "Hamilton": 51846,
+    "Mississauga": 8225,
+    "Toronto": 29458
+  },
+  "output": "data/v5_municipal_all_2026-07-19.csv",
+  "record_type_counts": {
+    "building_permit": 74548,
+    "business_licence": 31683
+  },
+  "rows": 106231,
+  "sha256": "6f89443fadcf46f7abb39e25effb9ce8a59867a994d913a693be7dc08bb6cec3",
+  "snapshot_date": "2026-07-19"
+}

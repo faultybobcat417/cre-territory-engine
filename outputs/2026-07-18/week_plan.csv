@@ -1,51 +1,51 @@
-plan_date,day_number,route_position,name,osm_id,full_address,municipality,category,recommended_engine,priority_score,arrival_local,departure_local,resurfaced
-2026-07-20,1,1,Real Fruit Bubble Tea,node/6550068932,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,74.01668539361106,2026-07-20T09:01,2026-07-20T09:19,False
-2026-07-20,1,2,Grill Shack/Potato Corner,node/6550068930,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,74.05396899105611,2026-07-20T09:19,2026-07-20T09:37,False
-2026-07-20,1,3,Eagle Tech Recycling,node/7140125378,"3378 Mavis Road, Mississauga, ON, L5C 1T8",Mississauga,industrial/warehouse,buyer,76.14131038053658,2026-07-20T09:42,2026-07-20T10:00,False
-2026-07-20,1,4,Ameen’s Kitchen,node/3996617766,"3085 Hurontario Street, Mississauga, ON",Mississauga,food_service,leasing_tenant,71.64748438672078,2026-07-20T10:05,2026-07-20T10:23,False
-2026-07-20,1,5,Dr. Rubirosa Flores - Dentist,node/8999758066,"Unit 106, 1090 Dundas Street East, Mississauga, ON",Mississauga,medical,buyer,72.08608428657716,2026-07-20T10:31,2026-07-20T10:49,False
-2026-07-20,1,6,Primera World Marketing,node/12793435053,"145 Lakeshore Road East, Mississauga, ON, L5G 4T9",Mississauga,office,leasing_landlord,71.19445641178122,2026-07-20T11:01,2026-07-20T11:19,False
-2026-07-20,1,7,Erin Mills Smiles Dentistry,node/6556429859,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,medical,buyer,73.3488232187346,2026-07-20T12:45,2026-07-20T13:03,False
-2026-07-20,1,8,Freshii,node/6556575934,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,food_service,leasing_tenant,71.44510535139806,2026-07-20T13:03,2026-07-20T13:21,False
-2026-07-20,1,9,Law Office Notary Public,node/12975610473,"Unit 102, 816 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,70.97357249750503,2026-07-20T13:34,2026-07-20T13:52,False
-2026-07-20,1,10,Law Booth,node/12975601362,"Unit 212, 107 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,70.54342278735642,2026-07-20T13:52,2026-07-20T14:10,False
-2026-07-21,2,1,Togo Coffee,node/11264736825,"100 City Centre Drive, Mississauga, ON",Mississauga,food_service,leasing_tenant,74.27087438198544,2026-07-21T09:01,2026-07-21T09:19,False
-2026-07-21,2,2,Shake Shack,node/6550097456,"100 City Centre Drive, Mississauga, ON",Mississauga,food_service,leasing_tenant,74.05248353327548,2026-07-21T09:19,2026-07-21T09:37,False
-2026-07-21,2,3,Your Dentist - Dr. Punit Biala & Associates,node/4405218092,"Unit 1, 223 Ceremonial Drive, Mississauga, ON, L5R 2N3",Mississauga,medical,buyer,70.87521331712134,2026-07-21T09:42,2026-07-21T10:00,False
-2026-07-21,2,4,Truck Permits Taxes,node/12975601361,"808 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,70.52716223318441,2026-07-21T10:06,2026-07-21T10:24,False
-2026-07-21,2,5,Danish Coffee Roasters,node/6556571751,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,food_service,leasing_tenant,71.43178543875472,2026-07-21T10:38,2026-07-21T10:56,False
-2026-07-21,2,6,Village Orthodontics,node/6557896300,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,medical,buyer,73.2464764659128,2026-07-21T10:56,2026-07-21T11:14,False
-2026-07-21,2,7,Popular Pizza,node/694341563,"3062A Hurontario Street, Mississauga, ON",Mississauga,food_service,leasing_tenant,71.35264732903649,2026-07-21T11:32,2026-07-21T11:50,False
-2026-07-21,2,8,Smile by Design,node/694308044,"3038 Hurontario Street, Mississauga, ON",Mississauga,medical,buyer,73.67003476034583,2026-07-21T12:45,2026-07-21T13:03,False
-2026-07-21,2,9,Vrtupay,node/12960201506,"102 Lakeshore Road East, Mississauga, ON",Mississauga,office,leasing_landlord,71.64253538314328,2026-07-21T13:12,2026-07-21T13:30,False
-2026-07-21,2,10,Port Credit Therapy Centre,node/3892659282,"12 Front Street South, Mississauga, ON, L5H 2C4",Mississauga,office,leasing_landlord,72.08411976073195,2026-07-21T13:31,2026-07-21T13:49,False
-2026-07-22,3,1,Su & Shi,node/6550068934,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,74.01117187492085,2026-07-22T09:01,2026-07-22T09:19,False
-2026-07-22,3,2,Chipotle,node/4707639890,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,74.05087829200119,2026-07-22T09:19,2026-07-22T09:37,False
-2026-07-22,3,3,Royal Tea,node/694341573,"3066A Hurontario Street, Mississauga, ON",Mississauga,food_service,leasing_tenant,71.41591970924898,2026-07-22T09:42,2026-07-22T10:00,False
-2026-07-22,3,4,Deeth & Co. LLP Chartered Accountants,node/1352969238,"89 High Street East, Mississauga, ON",Mississauga,office,leasing_landlord,73.20039223652951,2026-07-22T10:10,2026-07-22T10:28,False
-2026-07-22,3,5,Dentistry in the Village,node/1818454074,"115 Lakeshore Road East, Mississauga, ON",Mississauga,medical,buyer,70.440518152845,2026-07-22T10:28,2026-07-22T10:46,False
-2026-07-22,3,6,Royal LePage,node/1818454155,"103 Lakeshore Road East, Mississauga, ON",Mississauga,office,leasing_landlord,71.55840764867435,2026-07-22T10:46,2026-07-22T11:04,False
-2026-07-22,3,7,UCMAS,node/6556429858,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,office,leasing_landlord,74.20511586700191,2026-07-22T11:28,2026-07-22T11:46,False
-2026-07-22,3,8,Real Fruit Bubble Tea,node/6556389841,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,food_service,leasing_tenant,71.31424692481256,2026-07-22T12:45,2026-07-22T13:03,False
-2026-07-22,3,9,Sumeet Medical Clinic,node/3958576730,"Unit 109, 812 Britannia Road West, Mississauga, ON",Mississauga,medical,buyer,71.7847763904641,2026-07-22T13:16,2026-07-22T13:34,False
-2026-07-22,3,10,Law Office,node/12975601363,"808 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,70.61189393410027,2026-07-22T13:34,2026-07-22T13:52,False
-2026-07-23,4,1,Szechuan Express,node/6550068943,"Unit 1-143, 100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,73.9655751135576,2026-07-23T09:01,2026-07-23T09:19,False
-2026-07-23,4,2,The Bakers,node/6550068929,"Unit 1-831, 100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,74.02723654509498,2026-07-23T09:19,2026-07-23T09:37,False
-2026-07-23,4,3,Kunafa’s,node/694341547,"3058A Hurontario Street, Mississauga, ON",Mississauga,food_service,leasing_tenant,71.30202772677492,2026-07-23T09:42,2026-07-23T10:00,False
-2026-07-23,4,4,Mississauga Hospital,way/299944185,"100 Queensway West, Mississauga, ON, L5B 1B8",Mississauga,medical,buyer,71.4151582680844,2026-07-23T10:03,2026-07-23T10:21,False
-2026-07-23,4,5,Desjardins Insurance,node/3957492952,"Unit 102, 812 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,71.49167912027784,2026-07-23T10:41,2026-07-23T10:59,False
-2026-07-23,4,6,Anil K. Sharma Taxation,node/12975601358,"808 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,70.5267122148423,2026-07-23T10:59,2026-07-23T11:17,False
-2026-07-23,4,7,Altima Dental,node/6556405149,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,medical,buyer,73.1843097372989,2026-07-23T11:31,2026-07-23T11:49,False
-2026-07-23,4,8,Amica Credit Mills Presentation Centre,node/6556571724,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,office,leasing_landlord,74.08866046320871,2026-07-23T12:45,2026-07-23T13:03,False
-2026-07-23,4,9,Family Medicine Clinic,node/6566646180,"Unit 144, 499 Main Street South, Brampton, ON, L6Y 1N7",Brampton,medical,buyer,71.77109421298678,2026-07-23T13:31,2026-07-23T13:49,False
-2026-07-23,4,10,Gladiator Burger,node/10705623310,"16 Lisa Street, Brampton, ON, L6T 5R2",Brampton,food_service,leasing_tenant,70.99970475114047,2026-07-23T14:02,2026-07-23T14:20,False
-2026-07-24,5,1,Thaï Express,node/939059790,"Unit 1-134, 100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,73.96070166160703,2026-07-24T09:01,2026-07-24T09:19,False
-2026-07-24,5,2,Burger King,node/6550068931,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,74.02432160239714,2026-07-24T09:19,2026-07-24T09:37,False
-2026-07-24,5,3,Fairview Medical Centre,node/4209107924,"3355 Hurontario Street, Mississauga, ON",Mississauga,medical,buyer,72.80140862386098,2026-07-24T09:40,2026-07-24T09:58,False
-2026-07-24,5,4,The Village,node/699619586,"3073 Hurontario Street, Mississauga, ON",Mississauga,food_service,leasing_tenant,71.37850994845112,2026-07-24T10:00,2026-07-24T10:18,False
-2026-07-24,5,5,Broast Inn,node/640870035,"77 Dundas Street West, Mississauga, ON",Mississauga,food_service,leasing_tenant,71.46864323011411,2026-07-24T10:19,2026-07-24T10:37,False
-2026-07-24,5,6,Income Tax & Accounting,node/12975610474,"Unit 102, 816 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,70.97766450312467,2026-07-24T10:54,2026-07-24T11:12,False
-2026-07-24,5,7,Dr. Kapil Surana,node/3958576720,"Unit 108, 812 Britannia Road West, Mississauga, ON",Mississauga,medical,buyer,71.76605195587015,2026-07-24T11:12,2026-07-24T11:30,False
-2026-07-24,5,8,ZFC Immigration Services,node/12975601364,"Unit 214, 808 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,70.59194637223031,2026-07-24T11:30,2026-07-24T11:48,False
-2026-07-24,5,9,Mortgage Alliance,node/12975601360,"Unit 206, 808 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,70.5021890625581,2026-07-24T12:45,2026-07-24T13:03,False
-2026-07-24,5,10,MindShare WorkSpace,node/6556403973,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,office,leasing_landlord,74.07819879035443,2026-07-24T13:16,2026-07-24T13:34,False
+plan_date,day_number,route_position,name,osm_id,full_address,municipality,category,recommended_engine,priority_score,arrival_local,departure_local,resurfaced,overdue_follow_up
+2026-07-20,1,1,Real Fruit Bubble Tea,node/6550068932,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,65.87548325061738,2026-07-20T09:01,2026-07-20T09:19,False,False
+2026-07-20,1,2,Osmow's,node/11135151279,"Unit 1-830, 100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,64.75656894859317,2026-07-20T09:19,2026-07-20T09:37,False,False
+2026-07-20,1,3,Henderson Machinery Moving Inc,way/32878956,"3446 Mavis Road, Mississauga, ON, L5C 1T8",Mississauga,industrial/warehouse,investor,62.942749940910744,2026-07-20T09:42,2026-07-20T10:00,False,False
+2026-07-20,1,4,Eagle Tech Recycling,node/7140125378,"3378 Mavis Road, Mississauga, ON, L5C 1T8",Mississauga,industrial/warehouse,buyer,67.16452196898607,2026-07-20T10:00,2026-07-20T10:18,False,False
+2026-07-20,1,5,Primera World Marketing,node/12793435053,"145 Lakeshore Road East, Mississauga, ON, L5G 4T9",Mississauga,office,leasing_landlord,61.278542900219456,2026-07-20T10:31,2026-07-20T10:49,False,False
+2026-07-20,1,6,Altima Dental,node/6556405149,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,medical,buyer,62.69236891431336,2026-07-20T11:14,2026-07-20T11:32,False,False
+2026-07-20,1,7,Freshii,node/6556575934,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,food_service,leasing_tenant,62.98944877415486,2026-07-20T11:32,2026-07-20T11:50,False,False
+2026-07-20,1,8,Law Office Notary Public,node/12975610473,"Unit 102, 816 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,60.500055582757376,2026-07-20T12:45,2026-07-20T13:03,False,False
+2026-07-20,1,9,Desjardins Insurance,node/3957492952,"Unit 102, 812 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,64.0568774771814,2026-07-20T13:03,2026-07-20T13:21,False,False
+2026-07-20,1,10,McDonald's,way/33136061,"5995 Mavis Road, Mississauga, ON, L5R 3T7",Mississauga,food_service,leasing_tenant,62.52200686704108,2026-07-20T13:22,2026-07-20T13:40,False,False
+2026-07-21,2,1,Bourbon St. Grill,node/6550068942,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,65.7985752920822,2026-07-21T09:01,2026-07-21T09:19,False,False
+2026-07-21,2,2,Chipotle,node/4707639890,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,65.9818286173874,2026-07-21T09:19,2026-07-21T09:37,False,False
+2026-07-21,2,3,Cooksville Auto Recycling,way/32878975,"3702 Mavis Road, Mississauga, ON, L5C 1T8",Mississauga,industrial/warehouse,investor,61.0881257462298,2026-07-21T09:42,2026-07-21T10:00,False,False
+2026-07-21,2,4,Smile by Design,node/694308044,"3038 Hurontario Street, Mississauga, ON",Mississauga,medical,buyer,64.31960401547134,2026-07-21T10:06,2026-07-21T10:24,False,False
+2026-07-21,2,5,Dentistry in the Village,node/1818454074,"115 Lakeshore Road East, Mississauga, ON",Mississauga,medical,buyer,61.806450492426244,2026-07-21T10:33,2026-07-21T10:51,False,False
+2026-07-21,2,6,Public Storage,way/317876290,"3022 Winston Churchill Boulevard, Mississauga, ON, L5L 2V7",Mississauga,industrial/warehouse,investor,60.4549151890982,2026-07-21T11:12,2026-07-21T11:30,False,False
+2026-07-21,2,7,New York Fries,node/6556575946,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,food_service,leasing_tenant,62.9824245327434,2026-07-21T11:41,2026-07-21T11:59,False,False
+2026-07-21,2,8,Gong Cha,node/6556575942,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,food_service,leasing_tenant,62.94136824418506,2026-07-21T12:45,2026-07-21T13:03,False,False
+2026-07-21,2,9,Sumeet Medical Clinic,node/3958576730,"Unit 109, 812 Britannia Road West, Mississauga, ON",Mississauga,medical,buyer,62.16127590539933,2026-07-21T13:16,2026-07-21T13:34,False,False
+2026-07-21,2,10,Law Office,node/12975601363,"808 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,63.642856660551445,2026-07-21T13:34,2026-07-21T13:52,False,False
+2026-07-22,3,1,Taco Bell,node/715919606,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,65.78869940335953,2026-07-22T09:01,2026-07-22T09:19,False,False
+2026-07-22,3,2,Edo Japan,node/6550238260,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,65.93004986869938,2026-07-22T09:19,2026-07-22T09:37,False,False
+2026-07-22,3,3,Popular Pizza,node/694341563,"3062A Hurontario Street, Mississauga, ON",Mississauga,food_service,leasing_tenant,64.21055061595509,2026-07-22T09:42,2026-07-22T10:00,False,False
+2026-07-22,3,4,Wafa Dental,node/11699120796,"66 Dundas Street West, Mississauga, ON",Mississauga,medical,buyer,60.802320219937805,2026-07-22T10:01,2026-07-22T10:19,False,False
+2026-07-22,3,5,Lazeez Shawarma,node/1881809159,"85 Lakeshore Road East, Mississauga, ON, L5G 1C9",Mississauga,food_service,leasing_tenant,63.13007758783834,2026-07-22T10:28,2026-07-22T10:46,False,False
+2026-07-22,3,6,Service Ontario,node/6558031285,"2255 Erin Mills Parkway, Mississauga, ON",Mississauga,office,leasing_landlord,61.99898624101482,2026-07-22T11:00,2026-07-22T11:18,False,False
+2026-07-22,3,7,Taxwide,node/6558031292,"2255 Erin Mills Parkway, Mississauga, ON",Mississauga,office,leasing_landlord,61.78006059772266,2026-07-22T11:18,2026-07-22T11:36,False,False
+2026-07-22,3,8,Village Orthodontics,node/6557896300,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,medical,buyer,62.85259493332662,2026-07-22T12:45,2026-07-22T13:03,False,False
+2026-07-22,3,9,Erin Mills Smiles Dentistry,node/6556429859,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,medical,buyer,62.945584301176126,2026-07-22T13:03,2026-07-22T13:21,False,False
+2026-07-22,3,10,ZFC Immigration Services,node/12975601364,"Unit 214, 808 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,60.38433797989936,2026-07-22T13:34,2026-07-22T13:52,False,False
+2026-07-23,4,1,Thaï Express,node/939059790,"Unit 1-134, 100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,65.92785800896294,2026-07-23T09:01,2026-07-23T09:19,False,False
+2026-07-23,4,2,Villa Madina,node/939059787,"100 City Centre Drive, Mississauga, ON",Mississauga,food_service,leasing_tenant,64.7476969011968,2026-07-23T09:19,2026-07-23T09:37,False,False
+2026-07-23,4,3,No Frills,node/414951337,"620 Eglinton Avenue West, Mississauga, Ontario",Mississauga,retail,investor,60.25784901592959,2026-07-23T09:41,2026-07-23T09:59,False,False
+2026-07-23,4,4,Provincial Offences Office,node/12993285250,"950 Burnhamthorpe Road West, Mississauga, ON",Mississauga,office,leasing_landlord,60.530434397459835,2026-07-23T10:05,2026-07-23T10:23,False,False
+2026-07-23,4,5,KFC,node/6556575944,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,food_service,leasing_tenant,62.993048055698004,2026-07-23T10:34,2026-07-23T10:52,False,False
+2026-07-23,4,6,Villa Madina,node/6556575943,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,food_service,leasing_tenant,62.98005784727911,2026-07-23T10:52,2026-07-23T11:10,False,False
+2026-07-23,4,7,Vrtupay,node/12960201506,"102 Lakeshore Road East, Mississauga, ON",Mississauga,office,leasing_landlord,61.95037809036755,2026-07-23T11:34,2026-07-23T11:52,False,False
+2026-07-23,4,8,Royal LePage,node/1818454155,"103 Lakeshore Road East, Mississauga, ON",Mississauga,office,leasing_landlord,65.13223525289516,2026-07-23T12:45,2026-07-23T13:03,False,False
+2026-07-23,4,9,Credit River Dental Centre,node/1352953804,"Unit 3, 114 Lakeshore Road East, Mississauga, ON",Mississauga,medical,buyer,61.69410854408936,2026-07-23T13:03,2026-07-23T13:21,False,False
+2026-07-23,4,10,Deeth & Co. LLP Chartered Accountants,node/1352969238,"89 High Street East, Mississauga, ON",Mississauga,office,leasing_landlord,62.66820566723955,2026-07-23T13:21,2026-07-23T13:39,False,False
+2026-07-24,5,1,Kernels Popcorn,node/6550097459,"100 City Centre Drive, Mississauga, ON",Mississauga,food_service,leasing_tenant,65.02951506663139,2026-07-24T09:01,2026-07-24T09:19,False,False
+2026-07-24,5,2,Burger King,node/6550068931,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,food_service,leasing_tenant,65.89659050820774,2026-07-24T09:19,2026-07-24T09:37,False,False
+2026-07-24,5,3,Fairview Medical Centre,node/4209107924,"3355 Hurontario Street, Mississauga, ON",Mississauga,medical,buyer,64.07479950739713,2026-07-24T09:40,2026-07-24T09:58,False,False
+2026-07-24,5,4,Mississauga Hospital,way/299944185,"100 Queensway West, Mississauga, ON, L5B 1B8",Mississauga,medical,buyer,62.17608616900432,2026-07-24T10:04,2026-07-24T10:22,False,False
+2026-07-24,5,5,Port Credit Therapy Centre,node/3892659282,"12 Front Street South, Mississauga, ON, L5H 2C4",Mississauga,office,leasing_landlord,61.93289547897453,2026-07-24T10:29,2026-07-24T10:47,False,False
+2026-07-24,5,6,Taco Bell,node/6556575947,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,food_service,leasing_tenant,62.99074631918216,2026-07-24T11:10,2026-07-24T11:28,False,False
+2026-07-24,5,7,Bourbon St. Grill,node/6556405162,"5100 Erin Mills Parkway, Mississauga, ON",Mississauga,food_service,leasing_tenant,62.97620505156595,2026-07-24T11:28,2026-07-24T11:46,False,False
+2026-07-24,5,8,Income Tax & Accounting,node/12975610474,"Unit 102, 816 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,60.50510793591085,2026-07-24T12:45,2026-07-24T13:03,False,False
+2026-07-24,5,9,Anil K. Sharma Taxation,node/12975601358,"808 Britannia Road West, Mississauga, ON",Mississauga,office,leasing_landlord,60.37589374691507,2026-07-24T13:03,2026-07-24T13:21,False,False
+2026-07-24,5,10,Family Medicine Clinic,node/6566646180,"Unit 144, 499 Main Street South, Brampton, ON, L6Y 1N7",Brampton,medical,buyer,61.32172368482474,2026-07-24T13:37,2026-07-24T13:55,False,False

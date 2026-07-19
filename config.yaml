@@ -12,6 +12,9 @@ municipal_path: "data/municipal_2026-07-19.csv"
 feedback_path: "data/feedback_log.csv"
 update_log_path: "data/update_log.jsonl"
 location_notes_path: "data/location_notes.json"
+transit_stops_path: "data/transit_stops_2026-07-19.csv"
+vacancy_context_path: "data/vacancy_context.csv"
+reps_path: "reps.yaml"
 
 start_location:
   name: "Mississauga City Hall"
@@ -85,21 +88,28 @@ scoring_weights:
 # declared here; costs are subtracted while the other families are additive.
 scoring_families:
   fit:
-    signal_mix: 1.00
+    signal_mix: 0.90
+    corporate_playbook_fit: 0.10
   intent:
-    adapted_prior: 0.45
-    permit_intent_score: 0.35
-    market_change_score: 0.15
+    adapted_prior: 0.35
+    permit_intent_score: 0.25
+    market_change_score: 0.10
     recent_edit_proxy: 0.05
+    vacancy_context_score: 0.10
+    lease_expiry_score: 0.15
   reachability:
-    category_reach: 0.45
-    local_density_score: 0.20
-    corridor_access_score: 0.20
-    low_competitive_saturation: 0.15
+    category_reach: 0.35
+    local_density_score: 0.15
+    corridor_access_score: 0.15
+    low_competitive_saturation: 0.10
+    transit_access_score: 0.20
+    corporate_playbook_fit: 0.05
   timing:
-    freshness_score: 0.45
-    permit_freshness_score: 0.35
-    market_change_score: 0.20
+    freshness_score: 0.25
+    permit_freshness_score: 0.20
+    market_change_score: 0.15
+    lease_expiry_score: 0.30
+    vacancy_context_score: 0.10
   mandate_value:
     category_mandate_value: 1.00
   cost:
@@ -243,6 +253,32 @@ feedback_learning:
     maximum_future_minutes: 5
     rapid_duplicate_minutes: 10
     all_true_outcome_count: 6
+
+v5_signals:
+  transit_stops_path: "data/transit_stops_2026-07-19.csv"
+  transit_decay_km: 0.75
+  vacancy_context_path: "data/vacancy_context.csv"
+  neutral_vacancy_score: 0.50
+  chain_minimum_locations: 3
+  default_expiry_curve_months: {lead: 12.0, width: 8.0}
+  expiry_curves_months:
+    industrial/warehouse: {lead: 18.0, width: 10.0}
+    retail: {lead: 12.0, width: 8.0}
+    office: {lead: 18.0, width: 10.0}
+    food_service: {lead: 9.0, width: 6.0}
+    medical: {lead: 15.0, width: 9.0}
+    services: {lead: 12.0, width: 8.0}
+    other_commercial: {lead: 12.0, width: 8.0}
+
+risk_adjusted_ranking:
+  primary_mode: expected_value
+  uncertainty_floor: 0.08
+
+flywheel:
+  calibration_minimum_real_outcomes: 200
+  supervised_minimum_real_outcomes: 500
+  training_target: lead_created
+  time_test_fraction: 0.25
 
 day_planning:
   workday_start: "09:00"

@@ -1,0 +1,18 @@
+{
+  "accepted_mirror": "https://overpass-api.de/api/interpreter",
+  "attempts": [
+    {
+      "rows": 1174,
+      "status": "accepted",
+      "url": "https://overpass-api.de/api/interpreter"
+    }
+  ],
+  "complete_address_rows": 573,
+  "fetched_at": "2026-07-19T15:56:20+00:00",
+  "municipality": "Waterloo",
+  "rows": 1174,
+  "snapshot_date": "2026-07-19",
+  "snapshot_path": "data/v5_osm/waterloo/2026-07-19/osm.csv",
+  "snapshot_sha256": "d1f0b3466c6b8380a41be3599d194c7d69d3512ca3d894fbc8b445478ad2ba83",
+  "status": "accepted"
+}

@@ -1,0 +1,18 @@
+{
+  "accepted_mirror": "https://overpass-api.de/api/interpreter",
+  "attempts": [
+    {
+      "rows": 1629,
+      "status": "accepted",
+      "url": "https://overpass-api.de/api/interpreter"
+    }
+  ],
+  "complete_address_rows": 507,
+  "fetched_at": "2026-07-19T15:49:40+00:00",
+  "municipality": "Markham",
+  "rows": 1629,
+  "snapshot_date": "2026-07-19",
+  "snapshot_path": "data/v5_osm/markham/2026-07-19/osm.csv",
+  "snapshot_sha256": "2606a4f22cf31cbe0a7959bdfdf9666db9e5ae129185ee6d40223f6c7e2e24e5",
+  "status": "accepted"
+}

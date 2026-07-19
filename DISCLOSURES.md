@@ -1,5 +1,12 @@
 # Disclosures
 
+- "All Southern Ontario" means the prompt's configured 19-municipality tiers, not every settlement or every unregistered business.
+- Toronto client names/phones are excluded; explicit individual-name patterns are excluded from outputs. Automated filters cannot prove every operating name is not a sole proprietor.
+- Hamilton's permit table is reachable but its latest issued record is 2023-12-22; it is not labeled current.
+- No accepted municipality-level commercial vacancy series was established. Neutral context is missing evidence, not a measurement.
+- Risk-adjusted scores are heuristics. Calibration, attribution, conversion lift, and revenue impact remain unmeasured until field thresholds.
+- OSM recency, density, chain repetition, corridor access, and anchors are proxies, not proof of intent, vacancy, lease timing, ownership, or transaction.
+
 ## Real
 
 - 8,342 named commercial OSM records fetched live on 2026-07-18: 5,794 Mississauga and 2,548 Brampton.
@@ -24,10 +31,10 @@
 ## Incomplete
 
 - No licensed property listings, vacancy, ownership, lease-expiry, macroeconomic, foot-traffic, decision-maker, or live-traffic feed was ingested. Municipal permits and Mississauga eatery licences were ingested; the licence source is stale (last modified 2019) and receives no fresh-licence boost.
-- The committed OSM snapshot lacks website/phone fields, so CRM cells are blank. The maintenance fetcher now retains public contact and explicit disused/vacant tags for future snapshots, but no current closure is inferred from a permit status such as Closed or Revoked.
+- Public business website/phone tags are retained where present; most records still lack one or both, so CRM cells remain blank and `contact_available=false`. No current closure is inferred from a permit status such as Closed or Revoked.
 - The offline map has no basemap tiles; embedded vector geometry is the offline equivalent and preserves route/territory geometry, popups, notes, colours, start point, and attribution. The optional online map uses Esri World Imagery and remote Leaflet.draw assets.
 - The engine has not been field-tested, backtested, calibrated, or proven to improve sales outcomes.
-- Expansion beyond Mississauga and Brampton requires boundary identifiers, new snapshots, and local data-quality review.
+- v5 covers 11 of the 19 configured municipalities with accepted candidate snapshots. Burlington, Guelph, London, Ajax, Pickering, Whitby, Oshawa, and Peterborough remain zero-count blind spots after documented attempts; adding coverage requires accepted snapshots and local data-quality review.
 - With all opportunity families enabled, eligible winners span Buyer (159), Investor (1,515), Leasing — Landlord (300), and Leasing — Tenant (937). The selected route contains Buyer (2), Leasing — Landlord (4), and Leasing — Tenant (4), with category/address concentration guards.
 
 These limits are visible in recommendation warnings, the run manifest, registers, validation statement, and operator guide.

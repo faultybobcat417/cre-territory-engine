@@ -1,0 +1,18 @@
+source_system,raw_pattern,canonical_category,precedence,notes
+OSM,industrial=*|building=warehouse,industrial/warehouse,1,Direct industrial or warehouse tag
+OSM,amenity=restaurant|cafe|fast_food,food_service,1,Food service amenities
+OSM,amenity=dentist|clinic|hospital,medical,1,Health facilities
+OSM,shop=*,retail,2,Named shop after industrial and amenity rules
+OSM,office=*,office,2,Named office
+OSM,craft=*,services,3,Named craft/service location
+Toronto MLS,*eating*|*food*|*cafe*|*restaurant*|*refreshment*,food_service,1,Case-insensitive substring
+Toronto MLS,*retail*|*store*|*vendor*|*market*,retail,2,Case-insensitive substring
+Toronto MLS,*medical*|*health*|*clinic*,medical,2,Case-insensitive substring
+Toronto MLS,*warehouse*|*industrial*,industrial/warehouse,1,Case-insensitive substring
+Toronto MLS,unmatched,services,99,Conservative catch-all
+Hamilton permits,*industrial*|*warehouse*|*factory*,industrial/warehouse,1,Permit class substring
+Hamilton permits,*restaurant*|*food*,food_service,2,Permit class substring
+Hamilton permits,*medical*|*clinic*|*hospital*,medical,2,Permit class substring
+Hamilton permits,*retail*|*mercantile*,retail,2,Permit class substring
+Hamilton permits,*office*,office,2,Permit class substring
+Hamilton permits,unmatched,other_commercial,99,Conservative catch-all

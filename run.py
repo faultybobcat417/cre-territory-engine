@@ -43,8 +43,13 @@ def main() -> int:
     try:
         result = execute_engine(args.config, write_outputs=True)
         workbook_path = result.output_dir / "daily_list.xlsx"
+        node_heap_mb = int(os.environ.get("CRE_ENGINE_NODE_MAX_OLD_SPACE_MB", "4096"))
+        if not 512 <= node_heap_mb <= 6144:
+            raise EngineError("CRE_ENGINE_NODE_MAX_OLD_SPACE_MB must be between 512 and 6144")
         command = [
             resolve_node(),
+            f"--max-old-space-size={node_heap_mb}",
+            "--expose-gc",
             str(Path(__file__).with_name("build_workbook.mjs")),
             str(result.output_dir / "daily_list.csv"),
             str(workbook_path),
@@ -77,7 +82,13 @@ def main() -> int:
         "week_plan.csv",
         "territories.geojson",
         "territory_assignments.csv",
+        "rep_daily_routes.csv",
         "leads_export.csv",
+        "candidates.csv",
+        "intel.csv",
+        "lease_expiries.csv",
+        "manager_rollup.csv",
+        "review_queue.csv",
         "interaction_timeline.csv",
         "market_changes.csv",
         "run_manifest.json",

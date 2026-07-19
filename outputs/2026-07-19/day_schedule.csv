@@ -1,0 +1,11 @@
+route_position,name,osm_id,full_address,municipality,arrival_local,departure_local,travel_minutes,dwell_minutes,lat,lon,within_workday
+1,Thaï Express,node/939059790,"Unit 1-134, 100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,2026-07-19T09:01,2026-07-19T09:19,1.0,18.0,43.5926689,-79.6421517,True
+2,Chipotle,node/4707639890,"100 City Centre Drive, Mississauga, ON, L5B 2C9",Mississauga,2026-07-19T09:19,2026-07-19T09:37,0.2,18.0,43.5934193,-79.6424125,True
+3,Pardon Applications of Canada,node/11787525893,"Unit Suite 750, 2 Robert Speck Parkway, Mississauga, Ontario, L4Z 1H8",Mississauga,2026-07-19T09:38,2026-07-19T09:56,1.3,18.0,43.5962656,-79.6369096,True
+4,Fairview Medical Centre,node/4209107924,"3355 Hurontario Street, Mississauga, ON",Mississauga,2026-07-19T09:59,2026-07-19T10:17,3.0,18.0,43.587943,-79.6259674,True
+5,Smile by Design,node/694308044,"3038 Hurontario Street, Mississauga, ON",Mississauga,2026-07-19T10:19,2026-07-19T10:37,2.3,18.0,43.581152,-79.6180568,True
+6,Mississauga Hospital,way/299944185,"100 Queensway West, Mississauga, ON, L5B 1B8",Mississauga,2026-07-19T10:40,2026-07-19T10:58,3.1,18.0,43.5716539,-79.608369,True
+7,Eagle Tech Recycling,node/7140125378,"3378 Mavis Road, Mississauga, ON, L5C 1T8",Mississauga,2026-07-19T11:05,2026-07-19T11:23,6.6,18.0,43.5728838,-79.6434287,True
+8,Henderson Machinery Moving Inc,way/32878956,"3446 Mavis Road, Mississauga, ON, L5C 1T8",Mississauga,2026-07-19T11:24,2026-07-19T11:42,0.5,18.0,43.5741133,-79.6454906,True
+9,大統華 T&T Supermarket,way/138283950,"715 Central Parkway West, Mississauga, ON, L5B 4L1",Mississauga,2026-07-19T12:45,2026-07-19T13:03,0.8,18.0,43.5771293,-79.6444298,True
+10,Hero Tea,node/12148082673,"Unit 212, 719 Central Parkway West, Mississauga, ON, L5B 4L1",Mississauga,2026-07-19T13:03,2026-07-19T13:21,0.1,18.0,43.5772992,-79.6451861,True

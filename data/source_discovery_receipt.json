@@ -1,0 +1,116 @@
+{
+  "dataset_classes": 7,
+  "discovery_path": "data/source_discovery.md",
+  "external_context": [
+    {
+      "decision": "DEFER-calibration-download",
+      "licence_status": "Statistics Canada Open Licence",
+      "name": "Statistics Canada Canadian Business Counts",
+      "probe": "HTTP 500",
+      "purpose": "municipal density calibration",
+      "resolved_url": "https://www.statcan.gc.ca/en/subjects-start/business_industry_and_trade/business_counts",
+      "url": "https://www.statcan.gc.ca/en/subjects-start/business_industry_and_trade/business_counts"
+    },
+    {
+      "decision": "DEFER-context-not-candidate-source",
+      "licence_status": "Government of Canada open-government terms to verify per table",
+      "name": "CMHC Housing Market Information Portal",
+      "probe": "HTTP 200",
+      "purpose": "rental/vacancy market context",
+      "resolved_url": "https://www03.cmhc-schl.gc.ca/hmip-pimh/en",
+      "url": "https://www03.cmhc-schl.gc.ca/hmip-pimh/en"
+    },
+    {
+      "decision": "INGEST",
+      "licence_status": "ODbL 1.0",
+      "name": "OpenStreetMap",
+      "probe": "HTTP 200",
+      "purpose": "named commercial locations and fallback transit stops",
+      "resolved_url": "https://www.openstreetmap.org/copyright",
+      "url": "https://www.openstreetmap.org/copyright"
+    }
+  ],
+  "generated_at": "2026-07-19T16:04:21+00:00",
+  "ingest_rows": 8,
+  "matrix_path": "data/coverage_matrix.csv",
+  "municipalities": 19,
+  "portal_checks": {
+    "Ajax": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://opendata.ajax.ca/"
+    },
+    "Barrie": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://opendata.barrie.ca/"
+    },
+    "Brampton": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://geohub.brampton.ca/"
+    },
+    "Burlington": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://navburl-burlington.opendata.arcgis.com/"
+    },
+    "Guelph": {
+      "probe": "FAILED SSLError: HTTPSConnectionPool(host='data.open.guelph.ca', port=443): Max retries exceeded with url: / (Caused by SSLError(SSLError(1, '[SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake failure (_ssl.c:1010)')))",
+      "resolved_url": "https://data.open.guelph.ca/"
+    },
+    "Hamilton": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://open.hamilton.ca/"
+    },
+    "Kitchener": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://open-kitchenergis.opendata.arcgis.com/"
+    },
+    "London": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://opendata.london.ca/"
+    },
+    "Markham": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://www.markham.ca/online-services"
+    },
+    "Mississauga": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://data.mississauga.ca/"
+    },
+    "Niagara Falls": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://niagaraopendata.ca/"
+    },
+    "Oakville": {
+      "probe": "FAILED ConnectionError: HTTPSConnectionPool(host='exploreoakville.ca', port=443): Max retries exceeded with url: / (Caused by NameResolutionError(\"HTTPSConnection(host='exploreoakville.ca', port=443): Failed to resolve 'exploreoakville.ca' ([Errno 8] nodename nor servname provided, or not known)\"))",
+      "resolved_url": "https://exploreoakville.ca/"
+    },
+    "Oshawa": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://city-of-oshawa-open-data-portal-oshawa.hub.arcgis.com/"
+    },
+    "Peterborough": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://www.peterborough.ca/council-city-hall/open-data/"
+    },
+    "Pickering": {
+      "probe": "HTTP 404",
+      "resolved_url": "https://www.pickering.ca/en/city-hall/open-data.aspx"
+    },
+    "Toronto": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://open.toronto.ca/"
+    },
+    "Vaughan": {
+      "probe": "HTTP 403",
+      "resolved_url": "https://www.vaughan.ca/residential/service-vaughan"
+    },
+    "Waterloo": {
+      "probe": "HTTP 200",
+      "resolved_url": "https://data.waterloo.ca/"
+    },
+    "Whitby": {
+      "probe": "HTTP 404",
+      "resolved_url": "https://www.whitby.ca/en/town-hall/open-data.aspx"
+    }
+  },
+  "rows": 133
+}

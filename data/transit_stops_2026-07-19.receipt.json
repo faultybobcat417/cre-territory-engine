@@ -1,0 +1,50 @@
+{
+  "attempts": [
+    {
+      "agency": "MiWay",
+      "bytes": 8429588,
+      "http_status": 200,
+      "last_modified": "Mon, 29 Jun 2026 14:25:27 GMT",
+      "municipality": "Mississauga",
+      "rows": 4039,
+      "started_at": "2026-07-19T15:30:54+00:00",
+      "status": "accepted",
+      "terms_url": "https://www.mississauga.ca/miway-transit/developer-download/",
+      "url": "https://www.miapp.ca/GTFS/google_transit.zip"
+    },
+    {
+      "agency": "TTC",
+      "bytes": 35002571,
+      "http_status": 200,
+      "last_modified": "Mon, 13 Jul 2026 21:28:32 GMT",
+      "municipality": "Toronto",
+      "rows": 9361,
+      "started_at": "2026-07-19T15:30:54+00:00",
+      "status": "accepted",
+      "terms_url": "https://open.toronto.ca/open-data-licence/",
+      "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/7795b45e-e65a-4465-81fc-c36b9dfff169/resource/cfb6b2b8-6191-41e3-bda1-b175c51148cb/download/opendata_ttc_schedules.zip"
+    },
+    {
+      "agency": "HSR",
+      "bytes": 9343933,
+      "http_status": 200,
+      "last_modified": "Fri, 12 Jun 2026 13:43:28 GMT",
+      "municipality": "Hamilton",
+      "rows": 2368,
+      "started_at": "2026-07-19T15:30:56+00:00",
+      "status": "accepted",
+      "terms_url": "https://www.hamilton.ca/city-council/data-maps/open-data",
+      "url": "https://opendata.hamilton.ca/GTFS-Static/google_transit.zip"
+    }
+  ],
+  "fetched_at": "2026-07-19T15:30:54+00:00",
+  "path": "data/transit_stops_2026-07-19.csv",
+  "rows": 15768,
+  "rows_by_agency": {
+    "HSR": 2368,
+    "MiWay": 4039,
+    "TTC": 9361
+  },
+  "sha256": "0a090030b7cb458f1dc806d206e2b47c4a5e0cc3a436aafe2888b29f34caecf6",
+  "snapshot_date": "2026-07-19"
+}

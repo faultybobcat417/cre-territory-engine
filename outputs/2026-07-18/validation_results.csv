@@ -1,6 +1,6 @@
 strategy,evidence_status,expected_decision_makers_reached,expected_qualified_conversations,expected_leads,expected_pipeline_value_cad,estimated_driving_km,false_positive_rate,engine_lead_lift_vs_strategy_pct
-engine,SIMULATED,6.951,4.031,1.106,123606.498,8.688,0.889,0.0
-random,SIMULATED,6.673,3.87,0.779,85486.825,62.806,0.922,41.943
-nearest_business,SIMULATED,6.885,3.993,0.685,70082.614,1.503,0.931,61.397
-business_density,SIMULATED,6.968,4.041,1.341,115898.906,0.821,0.866,-17.555
-fixed_rule,SIMULATED,6.934,4.022,0.69,94338.777,2.706,0.931,60.371
+engine,SIMULATED,7.017,4.07,0.983,106442.108,9.552,0.902,0.0
+random,SIMULATED,6.404,3.714,0.628,62126.569,61.532,0.937,56.421
+nearest_business,SIMULATED,6.91,4.008,0.663,67743.405,1.503,0.934,48.201
+business_density,SIMULATED,6.958,4.035,1.125,97169.217,0.869,0.888,-12.602
+fixed_rule,SIMULATED,6.788,3.937,0.652,89161.597,3.081,0.935,50.808

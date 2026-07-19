@@ -1,0 +1,10 @@
+{
+  "config": "config_v5.yaml",
+  "elapsed_seconds": 31.469,
+  "limit_seconds": 300.0,
+  "passed": true,
+  "python": "3.12.13",
+  "route_rows": 10,
+  "scope": "scoring-only; excludes workbook and map rendering",
+  "scored_candidate_rows": 34173
+}

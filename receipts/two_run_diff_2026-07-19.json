@@ -1,0 +1,17 @@
+{
+  "config": "config_v5.yaml",
+  "database": "data/master_universe.sqlite",
+  "first_run": {
+    "candidate_rows_written": 34173,
+    "closures_flagged_vs_previous_run": 0,
+    "new_candidates_vs_previous_run": 34173,
+    "previous_run_date": null
+  },
+  "second_identical_run": {
+    "candidate_rows_written": 34173,
+    "closures_flagged_vs_previous_run": 0,
+    "new_candidates_vs_previous_run": 0,
+    "previous_run_date": "2026-07-19"
+  },
+  "status": "PASS"
+}

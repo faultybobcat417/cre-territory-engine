@@ -1,0 +1,25 @@
+{
+  "attempts": [
+    {
+      "error": "HTTPError: 504 Server Error: Gateway Timeout for url: https://overpass-api.de/api/interpreter",
+      "rows": 0,
+      "status": "failed",
+      "url": "https://overpass-api.de/api/interpreter"
+    },
+    {
+      "error": "HTTPError: 502 Server Error: Bad Gateway for url: https://overpass.kumi.systems/api/interpreter",
+      "rows": 0,
+      "status": "failed",
+      "url": "https://overpass.kumi.systems/api/interpreter"
+    },
+    {
+      "error": "ReadTimeout: HTTPSConnectionPool(host='overpass.private.coffee', port=443): Read timed out. (read timeout=180)",
+      "rows": 0,
+      "status": "failed",
+      "url": "https://overpass.private.coffee/api/interpreter"
+    }
+  ],
+  "fetched_at": "2026-07-19T15:50:59+00:00",
+  "municipality": "Burlington",
+  "status": "failed"
+}

@@ -1,0 +1,30 @@
+{
+  "accepted_mirror": "https://overpass-api.de/api/interpreter",
+  "bounds": [
+    42.5,
+    44.5,
+    -81.5,
+    -78.5
+  ],
+  "categories": {
+    "food_service": 7968,
+    "industrial/warehouse": 27,
+    "medical": 1126,
+    "office": 2349,
+    "retail": 13817,
+    "services": 286
+  },
+  "complete_address_pct": 52.48,
+  "complete_address_rows": 13420,
+  "demo_path": "data/v5_osm/toronto/snapshot_demo.csv",
+  "duplicate_osm_ids": 0,
+  "fetched_at": "2026-07-19T15:33:38+00:00",
+  "municipalities": {
+    "Toronto": 25573
+  },
+  "null_names": 0,
+  "road_rows": 0,
+  "rows": 25573,
+  "snapshot_path": "data/v5_osm/toronto/snapshot_2026-07-19.csv",
+  "snapshot_sha256": "26d8aebc0c4013c913c8a1cb8ae5b320d9248c8eb7a7a4986825b1f885358161"
+}

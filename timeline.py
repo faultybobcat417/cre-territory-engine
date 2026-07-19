@@ -13,9 +13,12 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="config.yaml")
     parser.add_argument("--output", default="")
+    parser.add_argument("--osm-id", default="", help="optional exact location filter")
     args = parser.parse_args()
     config = load_config(args.config)
     feedback = read_feedback(config["feedback_path"])
+    if args.osm_id:
+        feedback = feedback[feedback["osm_id"].astype(str).eq(str(args.osm_id))].copy()
     output = Path(args.output) if args.output else Path("outputs") / str(config["date"]) / "interaction_timeline.csv"
     output.parent.mkdir(parents=True, exist_ok=True)
     feedback.sort_values(["recorded_at", "representative", "osm_id"]).to_csv(

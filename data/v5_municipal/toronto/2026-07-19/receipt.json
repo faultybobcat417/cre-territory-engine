@@ -1,0 +1,30 @@
+{
+  "adapter": "toronto_ckan_business_licences_v1",
+  "municipality": "Toronto",
+  "privacy_status": {
+    "business_operating_name_only": 29458
+  },
+  "record_types": {
+    "business_licence": 29458
+  },
+  "rows": 29458,
+  "snapshot_date": "2026-07-19",
+  "snapshot_path": "data/v5_municipal/toronto/2026-07-19/municipal.csv",
+  "snapshot_sha256": "c762bfdfe33fbf17b6b8543a0047f79a33f6fc3ef6aef4563db454418e5e4698",
+  "source": {
+    "accepted_active_business_rows": 29458,
+    "bytes": 34481554,
+    "dataset_page": "https://open.toronto.ca/dataset/municipal-licensing-and-standards-business-licences-and-permits/",
+    "etag": "\"1784355108.369-34481554-1075319235\"",
+    "excluded_fields": [
+      "Client Name",
+      "Business Phone",
+      "Business Phone Ext."
+    ],
+    "http_status": 200,
+    "last_modified": "Sat, 18 Jul 2026 06:11:48 GMT",
+    "source_rows": 159286,
+    "url": "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/57b2285f-4f80-45fb-ae3e-41a02c3a137f/resource/54bddc5e-92d9-4102-89c1-43e82f8f4d2d/download/business-licences-data.csv"
+  },
+  "status": "accepted"
+}

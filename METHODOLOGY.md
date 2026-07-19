@@ -1,5 +1,17 @@
 # Methodology
 
+## v5 conversion and risk terms
+
+The frozen hierarchy is in `OUTCOME_TAXONOMY.md`; `lead_created` is the first supervised target. Lease-expiry proximity is a category-specific timing curve centered 9-18 months before expiry, with faster decay after expiry. It activates only for field-observed, non-quarantined dates. Transit access decays exponentially from the nearest accepted official GTFS stop. Chain detection uses an explicit OSM brand or at least three repeated normalized names; it changes playbook and small fit/reach terms but never asserts ownership.
+
+Vacancy is mandatory context, but no lawful municipality-level commercial series was established. `UNAVAILABLE_NEUTRAL` is 0.50 and explicitly not a vacancy rate. It prevents missing evidence from masquerading as either tight or loose conditions.
+
+Secondary risk-adjusted score = `expected-value score / max(1 - confidence, uncertainty_floor)`. Expected value remains primary by default; config can switch ranking without changing displayed values. This is a Sharpe-style priority heuristic, not a calibrated return.
+
+Stages are `PRIORS_ONLY` (<200 real visited outcomes), `CALIBRATED_PRIORS_ELIGIBLE` (>=200), and `SUPERVISED_ELIGIBLE` (>=500). Logistic regression is first. Gradient boosting is considered only after a time-split challenger improves Brier score, reliability, and decision utility without leakage. The newest 25% is untouched test data; transforms/calibration fit earlier rows only.
+
+Weights live in `weights/YYYYMMDD.yaml`. A challenger replaces the incumbent only with a versioned promotion receipt. Current governance retains the identical incumbent and executes no promotion.
+
 ## Target and unit of analysis
 
 The unit is a **business-location-day**. The system prioritizes a field visit, not a person and not a property transaction. The configured commercial objective is:

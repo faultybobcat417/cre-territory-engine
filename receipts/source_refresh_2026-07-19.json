@@ -1,0 +1,34 @@
+{
+  "config": "config_v5.yaml",
+  "run_date": "2026-07-19",
+  "sources": [
+    {
+      "rows": 29458,
+      "snapshot": "data/v5_municipal/toronto/2026-07-19/municipal.csv",
+      "source": "toronto_ckan_business_licences_v1",
+      "status": "reused_verified_snapshot"
+    },
+    {
+      "rows": 51846,
+      "snapshot": "data/v5_municipal/hamilton/2026-07-19/municipal.csv",
+      "source": "hamilton_arcgis_building_permits_v1",
+      "status": "reused_verified_snapshot"
+    },
+    {
+      "snapshot": "data/transit_stops_2026-07-19.csv",
+      "source": "official_gtfs",
+      "status": "reused_verified_snapshot"
+    },
+    {
+      "snapshot": "data/v5_municipal_all_2026-07-19.csv",
+      "source": "municipal_combined",
+      "status": "reused_verified_snapshot"
+    },
+    {
+      "snapshot": "data/v5_universe/snapshot_2026-07-19.csv",
+      "source": "osm_universe",
+      "status": "reused_verified_snapshot"
+    }
+  ],
+  "status": "accepted"
+}

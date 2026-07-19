@@ -1,0 +1,11 @@
+{
+  "candidate_rows_written": 34173,
+  "closures_flagged_vs_previous_run": 0,
+  "database": "data/master_universe.sqlite",
+  "database_bytes": 13893632,
+  "health_status": "healthy",
+  "market_change_flags": 0,
+  "new_candidates_vs_previous_run": 0,
+  "previous_run_date": "2026-07-19",
+  "run_date": "2026-07-19"
+}

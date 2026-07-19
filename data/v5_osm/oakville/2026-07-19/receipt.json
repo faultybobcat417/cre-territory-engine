@@ -1,0 +1,18 @@
+{
+  "accepted_mirror": "https://overpass-api.de/api/interpreter",
+  "attempts": [
+    {
+      "rows": 1388,
+      "status": "accepted",
+      "url": "https://overpass-api.de/api/interpreter"
+    }
+  ],
+  "complete_address_rows": 444,
+  "fetched_at": "2026-07-19T15:49:54+00:00",
+  "municipality": "Oakville",
+  "rows": 1388,
+  "snapshot_date": "2026-07-19",
+  "snapshot_path": "data/v5_osm/oakville/2026-07-19/osm.csv",
+  "snapshot_sha256": "02536eaf1dc83eeb83e3ff8a59561dcdd0b0fea9a54bc907fa7b9cd62fa5b5c1",
+  "status": "accepted"
+}

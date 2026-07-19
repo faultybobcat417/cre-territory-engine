@@ -1,5 +1,18 @@
 # Feature and Variable Register
 
+## v5 governed features
+
+| Feature | Status | Source/time discipline | Use | Leakage control |
+|---|---|---|---|---|
+| `lease_expiry_score` | Live when captured; currently empty | Field-observed pre-run expiry | Timing/intent | Non-quarantined `FIELD_OBSERVED` only |
+| `transit_access_score` | Live | Nearest dated MiWay/TTC/HSR GTFS stop | Reachability | Snapshot at/before run |
+| `vacancy_context_score` | Neutral/missing | Municipality context; no accepted current series | Timing/intent | Missing never labeled measured |
+| `corporate_playbook_fit` | Live proxy | OSM brand or repeated name | Fit/reach/playbook | No ownership/DM assertion |
+| `risk_adjusted_score` | Live derived | Expected value + contemporaneous confidence | Secondary rank | No future outcomes |
+| Funnel outcomes | Labels only | Rep feedback after visit | Training/reporting | Never same-visit features |
+
+Rows split by `recorded_at`; newest configured fraction is held out. Inputs must be reconstructable at prediction time. Future permits, follow-up notes, manager decisions, and the target are prohibited.
+
 | Variable | Meaning and predictive rationale | Calculation / normalization | Stability and missing handling | Redundancy, bias, leakage risk |
 |---|---|---|---|---|
 | category | Clean CRE-facing taxonomy; category affects likely space need and mandate value | Deterministic precedence over OSM industrial/building/amenity/shop/office/craft tags | Relatively stable; unclassified commercial rows become `other_commercial` | OSM tagging varies by area; category is not intent and may encode mapping-community bias |

@@ -1,0 +1,24 @@
+{
+  "adapter": "hamilton_arcgis_building_permits_v1",
+  "municipality": "Hamilton",
+  "privacy_status": {
+    "no_person_fields_ingested": 51846
+  },
+  "record_types": {
+    "building_permit": 51846
+  },
+  "rows": 51846,
+  "snapshot_date": "2026-07-19",
+  "snapshot_path": "data/v5_municipal/hamilton/2026-07-19/municipal.csv",
+  "snapshot_sha256": "cf30fb06de792e372c2ddda0d5f4c528f16e28d240a1be137078476e9bf8e051",
+  "source": {
+    "accepted_rows": 51846,
+    "dataset_page": "https://open.hamilton.ca/datasets/12c2ec7de2d3458c861c699dd724f337",
+    "excluded_fields": [],
+    "http_status": 200,
+    "latest_issued_date": "2023-12-22",
+    "source_rows": 51846,
+    "url": "https://services.arcgis.com/rYz782eMbySr2srL/arcgis/rest/services/Building_and_Demolition_Permits_2017_to_Present/FeatureServer/6"
+  },
+  "status": "accepted"
+}

@@ -1,0 +1,8 @@
+{
+  "command": ".venv/bin/python health.py receipts/killed_source_health_fixture.json",
+  "exit_code": 1,
+  "problems": [
+    "Toronto CKAN licences=killed"
+  ],
+  "status": "PASS_EXPECTED_FAILURE"
+}

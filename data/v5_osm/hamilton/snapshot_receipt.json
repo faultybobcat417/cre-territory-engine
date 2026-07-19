@@ -1,0 +1,30 @@
+{
+  "accepted_mirror": "https://overpass-api.de/api/interpreter",
+  "bounds": [
+    42.5,
+    44.5,
+    -81.5,
+    -78.5
+  ],
+  "categories": {
+    "food_service": 1102,
+    "industrial/warehouse": 13,
+    "medical": 163,
+    "office": 230,
+    "retail": 1782,
+    "services": 55
+  },
+  "complete_address_pct": 33.87,
+  "complete_address_rows": 1133,
+  "demo_path": "data/v5_osm/hamilton/snapshot_demo.csv",
+  "duplicate_osm_ids": 0,
+  "fetched_at": "2026-07-19T15:40:46+00:00",
+  "municipalities": {
+    "Hamilton": 3345
+  },
+  "null_names": 0,
+  "road_rows": 3908,
+  "rows": 3345,
+  "snapshot_path": "data/v5_osm/hamilton/snapshot_2026-07-19.csv",
+  "snapshot_sha256": "0554b33eee9bbe6e011910dfdfb73fe14b977f4b4c68609257192c73c5dff34b"
+}

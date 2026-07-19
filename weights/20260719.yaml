@@ -1,0 +1,17 @@
+version: 20260719
+status: incumbent
+training_target: lead_created
+evidence_basis: priors_and_published_research_no_field_calibration
+scoring_families:
+  fit: {signal_mix: 0.90, corporate_playbook_fit: 0.10}
+  intent: {adapted_prior: 0.35, permit_intent_score: 0.25, market_change_score: 0.10, recent_edit_proxy: 0.05, vacancy_context_score: 0.10, lease_expiry_score: 0.15}
+  reachability: {category_reach: 0.35, local_density_score: 0.15, corridor_access_score: 0.15, low_competitive_saturation: 0.10, transit_access_score: 0.20, corporate_playbook_fit: 0.05}
+  timing: {freshness_score: 0.25, permit_freshness_score: 0.20, market_change_score: 0.15, lease_expiry_score: 0.30, vacancy_context_score: 0.10}
+  mandate_value: {category_mandate_value: 1.00}
+  cost: {normalized_travel_cost: 1.00}
+engine_family_weights:
+  buyer: {fit: 0.18, intent: 0.25, reachability: 0.12, timing: 0.15, mandate_value: 0.30, cost: 0.18}
+  seller: {fit: 0.22, intent: 0.30, reachability: 0.10, timing: 0.18, mandate_value: 0.20, cost: 0.14}
+  investor: {fit: 0.20, intent: 0.21, reachability: 0.16, timing: 0.13, mandate_value: 0.30, cost: 0.16}
+  leasing_landlord: {fit: 0.25, intent: 0.22, reachability: 0.15, timing: 0.18, mandate_value: 0.20, cost: 0.14}
+  leasing_tenant: {fit: 0.24, intent: 0.25, reachability: 0.20, timing: 0.17, mandate_value: 0.14, cost: 0.12}

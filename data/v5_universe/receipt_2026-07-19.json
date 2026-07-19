@@ -1,0 +1,127 @@
+{
+  "dedupe_log": "data/v5_universe/dedupe_log_2026-07-19.csv",
+  "deterministic_business_merges": 13040,
+  "exact_osm_duplicates_removed": 28920,
+  "input_rows": 76508,
+  "inputs": [
+    {
+      "municipalities": [
+        "Barrie"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/v5_osm/barrie/2026-07-19/osm.csv",
+      "rows": 933,
+      "sha256": "52f916e55424dbd356752e8ebf2db5f84901c7d10df379538e2e4c1d4327af87"
+    },
+    {
+      "municipalities": [
+        "Kitchener"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/v5_osm/kitchener/2026-07-19/osm.csv",
+      "rows": 1806,
+      "sha256": "8523f35290934c4e4212065c87a00becf6e660d76a27be4afa05bfc43dd2730a"
+    },
+    {
+      "municipalities": [
+        "Markham"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/v5_osm/markham/2026-07-19/osm.csv",
+      "rows": 1629,
+      "sha256": "2606a4f22cf31cbe0a7959bdfdf9666db9e5ae129185ee6d40223f6c7e2e24e5"
+    },
+    {
+      "municipalities": [
+        "Niagara Falls"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/v5_osm/niagara_falls/2026-07-19/osm.csv",
+      "rows": 706,
+      "sha256": "efe38e9252910e29c670091e7e47e32f070ffc5af050a9f54cdd5b1fb9e3b517"
+    },
+    {
+      "municipalities": [
+        "Oakville"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/v5_osm/oakville/2026-07-19/osm.csv",
+      "rows": 1388,
+      "sha256": "02536eaf1dc83eeb83e3ff8a59561dcdd0b0fea9a54bc907fa7b9cd62fa5b5c1"
+    },
+    {
+      "municipalities": [
+        "Vaughan"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/v5_osm/vaughan/2026-07-19/osm.csv",
+      "rows": 2694,
+      "sha256": "1430a1eba4a8da2b9489979ed98f160078127f9e1969dfd754127cc497e41e58"
+    },
+    {
+      "municipalities": [
+        "Waterloo"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/v5_osm/waterloo/2026-07-19/osm.csv",
+      "rows": 1174,
+      "sha256": "d1f0b3466c6b8380a41be3599d194c7d69d3512ca3d894fbc8b445478ad2ba83"
+    },
+    {
+      "municipalities": [
+        "Toronto"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/v5_osm/toronto/snapshot_2026-07-19.csv",
+      "rows": 25573,
+      "sha256": "26d8aebc0c4013c913c8a1cb8ae5b320d9248c8eb7a7a4986825b1f885358161"
+    },
+    {
+      "municipalities": [
+        "Toronto"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/v5_osm/toronto/snapshot_demo.csv",
+      "rows": 25573,
+      "sha256": "26d8aebc0c4013c913c8a1cb8ae5b320d9248c8eb7a7a4986825b1f885358161"
+    },
+    {
+      "municipalities": [
+        "Hamilton"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/v5_osm/hamilton/snapshot_2026-07-19.csv",
+      "rows": 3345,
+      "sha256": "0554b33eee9bbe6e011910dfdfb73fe14b977f4b4c68609257192c73c5dff34b"
+    },
+    {
+      "municipalities": [
+        "Hamilton"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/v5_osm/hamilton/snapshot_demo.csv",
+      "rows": 3345,
+      "sha256": "0554b33eee9bbe6e011910dfdfb73fe14b977f4b4c68609257192c73c5dff34b"
+    },
+    {
+      "municipalities": [
+        "Brampton",
+        "Mississauga"
+      ],
+      "path": "/Users/alimehdi/Documents/wherethey@/data/snapshot_demo.csv",
+      "rows": 8342,
+      "sha256": "5e336fbeaf3ceff8d8fec2a4f2f81a46505a8792cee9baec1e776834e8e1cfd5"
+    }
+  ],
+  "municipality_counts": {
+    "Barrie": 646,
+    "Brampton": 1451,
+    "Hamilton": 2184,
+    "Kitchener": 1323,
+    "Markham": 1161,
+    "Mississauga": 4050,
+    "Niagara Falls": 460,
+    "Oakville": 889,
+    "Toronto": 19536,
+    "Vaughan": 1979,
+    "Waterloo": 869
+  },
+  "output_rows": 34548,
+  "snapshot_date": "2026-07-19",
+  "snapshot_path": "data/v5_universe/snapshot_2026-07-19.csv",
+  "snapshot_sha256": "f008a5227bf7e609791b6c672c84302fb7a2a20ffe790d26e17f5813a018d7ed",
+  "tier_counts": {
+    "1": 30361,
+    "2": 3081,
+    "3": 1106
+  }
+}

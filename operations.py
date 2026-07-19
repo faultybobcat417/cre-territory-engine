@@ -111,20 +111,26 @@ def build_week_plan(
     per_day = int(config["number_of_recommendations"])
     work = scored.copy()
     resurfaced_ids: set[str] = set()
+    overdue_ids: set[str] = set()
     if feedback is not None and not feedback.empty:
         outcomes = feedback["outcome"].astype(str).str.strip().str.casefold()
         reasons = feedback["failure_reason"].astype(str).str.strip().str.casefold()
         due = pd.to_datetime(feedback["follow_up_due"], errors="coerce")
         plan_end = days[-1].normalize()
+        follow_up = feedback["follow_up_required"].astype(str).str.casefold().isin({"true", "1", "yes"})
         valid = (
-            (outcomes.isin({"not_home", "missed_visit"}) | reasons.str.contains("not home", regex=False))
+            (outcomes.isin({"not_home", "missed_visit"}) | reasons.str.contains("not home", regex=False) | follow_up)
             & ~feedback["quarantined"].astype(str).str.casefold().isin({"true", "1", "yes"})
             & (due.isna() | (due <= plan_end))
         )
         resurfaced_ids = set(feedback.loc[valid, "osm_id"].astype(str))
+        overdue = follow_up & due.notna() & (due < days[0].normalize()) & ~feedback["quarantined"].astype(str).str.casefold().isin({"true", "1", "yes"})
+        overdue_ids = set(feedback.loc[overdue, "osm_id"].astype(str))
     work["resurfaced"] = work["osm_id"].astype(str).isin(resurfaced_ids)
+    work["overdue_follow_up"] = work["osm_id"].astype(str).isin(overdue_ids)
+    rank_column = "ranking_score" if "ranking_score" in work.columns else "priority_score"
     pool = work.sort_values(
-        ["resurfaced", "priority_score", "osm_id"], ascending=[False, False, True]
+        ["overdue_follow_up", "resurfaced", rank_column, "osm_id"], ascending=[False, False, False, True]
     ).copy()
     constraints = config["selection_constraints"]
     daily_indexes: list[list[Any]] = [[] for _ in days]
@@ -176,6 +182,11 @@ def build_week_plan(
     for day_number, day in enumerate(days):
         group = pool.loc[daily_indexes[day_number]].copy()
         group = _route(group, config["start_location"])
+        group = group.sort_values(
+            ["overdue_follow_up", "resurfaced", "route_position"],
+            ascending=[False, False, True],
+        ).reset_index(drop=True)
+        group["route_position"] = np.arange(1, len(group) + 1)
         schedule = build_day_schedule(group, config, day.date().isoformat())
         group = group.merge(schedule[["osm_id", "arrival_local", "departure_local"]], on="osm_id", how="left")
         group["plan_date"] = day.date().isoformat()
@@ -196,6 +207,7 @@ def build_week_plan(
         "arrival_local",
         "departure_local",
         "resurfaced",
+        "overdue_follow_up",
     ]
     result = result[columns]
     result.attrs["concentration_constraints_relaxed"] = constraints_relaxed
@@ -205,7 +217,8 @@ def build_week_plan(
 def balanced_territories(scored: pd.DataFrame, config: dict[str, Any]) -> tuple[dict[str, Any], pd.DataFrame]:
     representatives = int(config["day_planning"]["representatives"])
     pool_size = representatives * 25
-    pool = scored.sort_values(["priority_score", "osm_id"], ascending=[False, True]).head(pool_size).copy()
+    rank_column = "ranking_score" if "ranking_score" in scored.columns else "priority_score"
+    pool = scored.sort_values([rank_column, "osm_id"], ascending=[False, True]).head(pool_size).copy()
     pool = pool.sort_values(["lon", "lat", "osm_id"]).reset_index(drop=True)
     assignments: list[pd.DataFrame] = []
     features: list[dict[str, Any]] = []
@@ -253,7 +266,7 @@ def build_leads_export(routed: pd.DataFrame, config: dict[str, Any]) -> pd.DataF
                 "website": clean(row.get("website", "")),
                 "phone": clean(row.get("phone", "")),
                 "lead_status": "New",
-                "lead_source": "CRE Territory Engine v3",
+                "lead_source": "CRE Territory Engine v5",
                 "owner": str(config["representative"]),
                 "opportunity_type": str(row["opportunity_type"]),
                 "priority_score": round(float(row["priority_score"]), 2),
@@ -263,6 +276,7 @@ def build_leads_export(routed: pd.DataFrame, config: dict[str, Any]) -> pd.DataF
                 "osm_id": str(row["osm_id"]),
                 "source_url": str(row["source_url"]),
                 "municipal_source_url": clean(row.get("municipal_source_url", "")),
+                "contact_available": bool(clean(row.get("website", "")) or clean(row.get("phone", ""))),
             }
         )
     return pd.DataFrame(rows)

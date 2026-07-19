@@ -1,0 +1,41 @@
+{
+  "candidate_rows": 34173,
+  "duration_seconds": 0.738125,
+  "fatal_warnings": [],
+  "route_rows": 10,
+  "run_date": "2026-07-19",
+  "sources": [
+    {
+      "name": "Toronto CKAN licences",
+      "receipt": "data/v5_municipal/toronto/2026-07-19/receipt.json",
+      "required": true,
+      "rows": 29458,
+      "status": "accepted"
+    },
+    {
+      "name": "Hamilton ArcGIS permits",
+      "receipt": "data/v5_municipal/hamilton/2026-07-19/receipt.json",
+      "required": true,
+      "rows": 51846,
+      "status": "accepted"
+    },
+    {
+      "name": "Official GTFS transit",
+      "receipt": "data/transit_stops_2026-07-19.receipt.json",
+      "required": true,
+      "rows": 15768,
+      "status": "accepted"
+    }
+  ],
+  "status": "healthy",
+  "storage": {
+    "database_bytes": 13893632,
+    "output_bytes": 68503593,
+    "retention": "keep_all"
+  },
+  "warnings": [
+    "commercial_vacancy_context_incomplete",
+    "lease_expiry_field_observations_unavailable",
+    "listing_and_vacancy_signals_unavailable"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "fatal_warnings": [],
+  "sources": [
+    {
+      "name": "Toronto CKAN licences",
+      "required": true,
+      "status": "killed"
+    }
+  ],
+  "storage": {
+    "retention": "keep_all"
+  }
+}

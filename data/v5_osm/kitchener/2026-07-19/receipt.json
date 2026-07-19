@@ -1,0 +1,18 @@
+{
+  "accepted_mirror": "https://overpass-api.de/api/interpreter",
+  "attempts": [
+    {
+      "rows": 1806,
+      "status": "accepted",
+      "url": "https://overpass-api.de/api/interpreter"
+    }
+  ],
+  "complete_address_rows": 1005,
+  "fetched_at": "2026-07-19T15:56:07+00:00",
+  "municipality": "Kitchener",
+  "rows": 1806,
+  "snapshot_date": "2026-07-19",
+  "snapshot_path": "data/v5_osm/kitchener/2026-07-19/osm.csv",
+  "snapshot_sha256": "8523f35290934c4e4212065c87a00becf6e660d76a27be4afa05bfc43dd2730a",
+  "status": "accepted"
+}

@@ -1,0 +1,35 @@
+extends: config.yaml
+date: "2026-07-19"
+run_time_local: "08:00:00-04:00"
+representative: "Southern Ontario V5 Field Rep"
+snapshot_path: "data/v5_universe/snapshot_2026-07-19.csv"
+previous_snapshot_path: ""
+municipal_path: "data/v5_municipal_all_2026-07-19.csv"
+transit_stops_path: "data/transit_stops_2026-07-19.csv"
+vacancy_context_path: "data/vacancy_context.csv"
+municipalities:
+  - Mississauga
+  - Brampton
+  - Toronto
+  - Hamilton
+  - Vaughan
+  - Markham
+  - Oakville
+  - Burlington
+  - Kitchener
+  - Waterloo
+  - Guelph
+  - London
+  - Ajax
+  - Pickering
+  - Whitby
+  - Oshawa
+  - Niagara Falls
+  - Barrie
+  - Peterborough
+max_travel_radius_km: 230.0
+geography:
+  cluster_target_size: 750
+v5_signals:
+  transit_stops_path: "data/transit_stops_2026-07-19.csv"
+  vacancy_context_path: "data/vacancy_context.csv"

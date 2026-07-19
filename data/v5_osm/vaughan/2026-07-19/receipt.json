@@ -1,0 +1,18 @@
+{
+  "accepted_mirror": "https://overpass-api.de/api/interpreter",
+  "attempts": [
+    {
+      "rows": 2694,
+      "status": "accepted",
+      "url": "https://overpass-api.de/api/interpreter"
+    }
+  ],
+  "complete_address_rows": 1176,
+  "fetched_at": "2026-07-19T15:50:45+00:00",
+  "municipality": "Vaughan",
+  "rows": 2694,
+  "snapshot_date": "2026-07-19",
+  "snapshot_path": "data/v5_osm/vaughan/2026-07-19/osm.csv",
+  "snapshot_sha256": "1430a1eba4a8da2b9489979ed98f160078127f9e1969dfd754127cc497e41e58",
+  "status": "accepted"
+}

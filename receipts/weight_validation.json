@@ -1,0 +1,16 @@
+{
+  "challenger": "weights/20260719.yaml",
+  "decision": "CHAMPION_RETAINED_IDENTICAL",
+  "gate": {
+    "calibration_minimum_real_outcomes": 200,
+    "quarantined_rows_excluded": 0,
+    "real_visited_outcomes": 0,
+    "simulated_rows_excluded": 0,
+    "stage": "PRIORS_ONLY",
+    "supervised_minimum_real_outcomes": 500,
+    "training_target": "lead_created"
+  },
+  "incumbent": "weights/20260719.yaml",
+  "promotion_executed": false,
+  "weights_identical": true
+}

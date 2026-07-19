@@ -18,6 +18,12 @@
 | 2026-07-19 | Cap same-address and same-category concentration | Let one mall/address monopolize all ten stops | The first v3 run exposed a ten-row site/category monoculture; guarded selection preserves coherence while diversifying the day. |
 | 2026-07-19 | Ship offline vectors plus a separate online satellite/drawing map | Cache raster tiles or make the only map CDN-dependent | Embedded vectors satisfy offline use without copying Esri tiles; the online artifact carries attribution and explicit dependencies. |
 | 2026-07-19 | Quarantine suspicious feedback and resurface legitimate misses | Delete anomalies or learn from every submission | Retention preserves audit evidence; quarantine blocks influence while missed visits remain recoverable. |
+| 2026-07-19 | Repair the LEADS table at its source by changing its declared range from 21 to 20 columns | Post-process the XLSX or suppress Excel repair warnings | `leads_export.csv` has exactly 20 headers; the old `A1:U11` table range generated a synthetic `Column21`. The corrected `A1:T11` range now matches the sheet and strict OOXML validation. |
+| 2026-07-19 | Keep all v5 implementation on the `v5` branch after a no-fast-forward v3 integration commit on `main` | Develop directly on `main` or squash v3 | Preserves the required integration boundary and leaves the new work isolated. |
+| 2026-07-19 | Freeze `lead_created` as the first supervised target | Appointment, mandate, or interest composite | Lead is revenue-adjacent and attainable; mandate is delayed/sparse and appointment can reward unqualified activity. |
+| 2026-07-19 | Keep vacancy at `UNAVAILABLE_NEUTRAL` until a licensed municipal commercial series is accepted | Insert market-report figures as municipal facts or omit silently | A neutral missing-evidence state preserves the term without fabricated precision. |
+| 2026-07-19 | Exclude explicit individual-name patterns and all person-source fields from outputs | Retain public sole-proprietor names | PIPEDA/business-entity scope is stricter than publication; privacy outranks coverage. |
+| 2026-07-19 | Retain priors and block promotion at zero real outcomes | Train/calibrate on simulated demo rows | Simulated rows cannot establish predictive accuracy. |
 
 ## Source recovery record
 
@@ -61,6 +67,28 @@ Top weaknesses and fixes:
 
 Affected checks rerun: five behavioural tests passed; simulated third-entry demo still moves the temporary prior 0.58→0.62 and future score 34.108→36.924; default feedback remains empty.
 
-### Final hostile rubric view
+### v3 final hostile rubric view
 
-Problem 9/10; Data 13/15; Rigour 17/20; Commercial 17/20; Geography 14/15; Engineering 9/10; Honesty 10/10 (89/100). The remaining weaknesses are evidence limitations, not repairable code defects: no field outcomes, no direct intent/ownership/listing data, no live road-network routing, OSM coverage variation, and only two municipalities. The in-app browser also blocks `file://` navigation by policy, so local map rendering could not be browser-certified there; static runtime-dependency, marker, route, attribution, and network-guard checks pass.
+Problem 9/10; Data 13/15; Rigour 17/20; Commercial 17/20; Geography 14/15; Engineering 9/10; Honesty 10/10 (89/100). At that v3 checkpoint, remaining weaknesses were no field outcomes, no direct intent/ownership/listing data, no live road-network routing, OSM coverage variation, and only two municipalities; v5 coverage work is recorded separately below.
+
+## v5 red-team rounds
+
+### v5 Round 1 — evidence, privacy, and state
+
+1. A title-plus-name operating record could escape the first person-name regex. The guard now handles dotted/undotted honorifics, runs before both scoring paths, and the final privacy audit reports zero hits across production outputs.
+2. Same-date history reruns compared only with an earlier date, falsely treating every record as new. History now compares an existing same-date run first; the second identical run reports 0 new and 0 closures.
+3. Vacancy pressure had no accepted municipal commercial series. The term remains config-wired but is explicitly `UNAVAILABLE_NEUTRAL`; it cannot masquerade as a measured rate.
+
+### v5 Round 2 — artifact survivability and usability
+
+1. Applying body styles to nearly one million CANDIDATES cells exhausted Node at both 2 GB and 4 GB. The builder now keeps the full table range-backed, applies column properties once, uses bounded previews, and exports all 34,173 rows on the target 8 GB machine.
+2. The first route PDF rendered a multilingual business name as boxes. It now registers an installed Unicode font; the rendered one-page PDF was visually inspected with the name intact.
+3. Visual review caught `website nan` in INTEL and a stale `v3` label in LEADS. Missing websites now produce a verification instruction and every CRM row is labelled `CRE Territory Engine v5`; the verifier rejects either regression. The supported runner also removes artifact inspection sidecars after success.
+
+### v5 Round 3 — operational survivability and rep scope
+
+1. The daily wrapper published existing data but did not execute fetch/normalize. It now calls `refresh_sources.py`, which fetches missing dated sources or hash-verifies existing immutable snapshots before scoring.
+2. Three snapshot writers could overwrite an existing same-date file. Municipal adapters, GTFS assembly, municipal assembly, and universe assembly now reuse only hash-verified snapshots and fail on missing/mismatched receipts; unchanged mtimes prove the idempotent path.
+3. Balanced two-rep books existed, but explicit daily picks existed only for the configured route. `rep_daily_routes.csv` now contains exactly 10 ranked, globally collision-free picks for each prototype rep, with manifest and verifier assertions.
+
+After Round 3, no material fixable defect remained. Remaining limitations are disclosed evidence gaps: no real outcomes, no accepted commercial vacancy series, variable OSM completeness, eight zero-count configured municipalities, no paid ownership/listing data, and no live road-network traffic routing.

@@ -10,46 +10,46 @@ SUMMARY:Deeth & Co. LLP Chartered Accountants
 LOCATION:89 High Street East\, Mississauga\, ON
 END:VEVENT
 BEGIN:VEVENT
-UID:98f4a9cb1851d559006e5d7d@cre-territory-engine.local
+UID:c8862927e90036d1f1f825fa@cre-territory-engine.local
 DTSTART;TZID=America/Toronto:20260718T093200
 DTEND;TZID=America/Toronto:20260718T095000
-SUMMARY:Credit River Dental Centre
-LOCATION:Unit 3\, 114 Lakeshore Road East\, Mississauga\, ON
+SUMMARY:Money Mart
+LOCATION:132 Lakeshore Road East\, Mississauga\, ON
 END:VEVENT
 BEGIN:VEVENT
-UID:dec22f39dccf0d836b92bdaa@cre-territory-engine.local
+UID:7e7d1f60077b1a71310a25e7@cre-territory-engine.local
 DTSTART;TZID=America/Toronto:20260718T095000
 DTEND;TZID=America/Toronto:20260718T100800
+SUMMARY:Philthy Philly’s
+LOCATION:Unit 4\, 114 Lakeshore Road East\, Mississauga\, ON
+END:VEVENT
+BEGIN:VEVENT
+UID:185c8ee0505e8a9127d027d6@cre-territory-engine.local
+DTSTART;TZID=America/Toronto:20260718T100800
+DTEND;TZID=America/Toronto:20260718T102600
+SUMMARY:Pizza Pizza
+LOCATION:114 Lakeshore Road East\, Mississauga\, ON
+END:VEVENT
+BEGIN:VEVENT
+UID:2e13a6dbea0940506e59b1fc@cre-territory-engine.local
+DTSTART;TZID=America/Toronto:20260718T102700
+DTEND;TZID=America/Toronto:20260718T104500
 SUMMARY:Dentistry in the Village
 LOCATION:115 Lakeshore Road East\, Mississauga\, ON
 END:VEVENT
 BEGIN:VEVENT
-UID:0babdb7b185ef2cec3364d79@cre-territory-engine.local
-DTSTART;TZID=America/Toronto:20260718T100900
-DTEND;TZID=America/Toronto:20260718T102700
+UID:1e9b83e8b5f748638c6c67dd@cre-territory-engine.local
+DTSTART;TZID=America/Toronto:20260718T104500
+DTEND;TZID=America/Toronto:20260718T110300
 SUMMARY:Royal LePage
 LOCATION:103 Lakeshore Road East\, Mississauga\, ON
 END:VEVENT
 BEGIN:VEVENT
-UID:a45e10bca5ec79ce612b87a6@cre-territory-engine.local
-DTSTART;TZID=America/Toronto:20260718T102700
-DTEND;TZID=America/Toronto:20260718T104500
-SUMMARY:Vrtupay
-LOCATION:102 Lakeshore Road East\, Mississauga\, ON
-END:VEVENT
-BEGIN:VEVENT
-UID:3ecd09668be2899e4a5fe49e@cre-territory-engine.local
-DTSTART;TZID=America/Toronto:20260718T104500
-DTEND;TZID=America/Toronto:20260718T110300
-SUMMARY:Archtop Coffee and Bar
-LOCATION:91 Lakeshore Road East\, Mississauga\, ON
-END:VEVENT
-BEGIN:VEVENT
-UID:25ec22aa52f1f79fbdf1b8d8@cre-territory-engine.local
+UID:38fcf1a2c19617ee7a1dfa2a@cre-territory-engine.local
 DTSTART;TZID=America/Toronto:20260718T110300
 DTEND;TZID=America/Toronto:20260718T112100
-SUMMARY:Molkagtez Mexican Cuisine
-LOCATION:89 Lakeshore Road East\, Mississauga\, ON
+SUMMARY:Vrtupay
+LOCATION:102 Lakeshore Road East\, Mississauga\, ON
 END:VEVENT
 BEGIN:VEVENT
 UID:b4936f930d29ec489d5148c3@cre-territory-engine.local
@@ -59,17 +59,17 @@ SUMMARY:Lazeez Shawarma
 LOCATION:85 Lakeshore Road East\, Mississauga\, ON\, L5G 1C9
 END:VEVENT
 BEGIN:VEVENT
-UID:7cfc4e383a1a8326cb35f213@cre-territory-engine.local
-DTSTART;TZID=America/Toronto:20260718T113900
-DTEND;TZID=America/Toronto:20260718T115700
-SUMMARY:Gen Cha
-LOCATION:83 Lakeshore Road East\, Mississauga\, ON
-END:VEVENT
-BEGIN:VEVENT
-UID:6034ddbb2bf0ac66ba189c3c@cre-territory-engine.local
-DTSTART;TZID=America/Toronto:20260718T124500
-DTEND;TZID=America/Toronto:20260718T130300
+UID:bfb987051b64410598a9bb23@cre-territory-engine.local
+DTSTART;TZID=America/Toronto:20260718T114000
+DTEND;TZID=America/Toronto:20260718T115800
 SUMMARY:Port Credit Therapy Centre
 LOCATION:12 Front Street South\, Mississauga\, ON\, L5H 2C4
+END:VEVENT
+BEGIN:VEVENT
+UID:4541091e59b91253d3292fdd@cre-territory-engine.local
+DTSTART;TZID=America/Toronto:20260718T124500
+DTEND;TZID=America/Toronto:20260718T130300
+SUMMARY:Swiss Chalet
+LOCATION:Unit 3\, 252 Lakeshore Road West\, Mississauga\, ON
 END:VEVENT
 END:VCALENDAR

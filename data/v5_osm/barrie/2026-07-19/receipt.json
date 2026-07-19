@@ -1,0 +1,18 @@
+{
+  "accepted_mirror": "https://overpass-api.de/api/interpreter",
+  "attempts": [
+    {
+      "rows": 933,
+      "status": "accepted",
+      "url": "https://overpass-api.de/api/interpreter"
+    }
+  ],
+  "complete_address_rows": 528,
+  "fetched_at": "2026-07-19T15:59:19+00:00",
+  "municipality": "Barrie",
+  "rows": 933,
+  "snapshot_date": "2026-07-19",
+  "snapshot_path": "data/v5_osm/barrie/2026-07-19/osm.csv",
+  "snapshot_sha256": "52f916e55424dbd356752e8ebf2db5f84901c7d10df379538e2e4c1d4327af87",
+  "status": "accepted"
+}

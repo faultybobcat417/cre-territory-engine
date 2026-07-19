@@ -23,7 +23,27 @@ MIRRORS = [
     "https://overpass.private.coffee/api/interpreter",
 ]
 DEFAULT_MUNICIPALITIES = ["Mississauga", "Brampton"]
-MUNICIPALITY_WIKIDATA = {"Mississauga": "Q50816", "Brampton": "Q44198"}
+MUNICIPALITY_WIKIDATA = {
+    "Mississauga": "Q50816",
+    "Brampton": "Q44198",
+    "Toronto": "Q172",
+    "Hamilton": "Q133116",
+    "Vaughan": "Q44013",
+    "Markham": "Q44016",
+    "Oakville": "Q424984",
+    "Burlington": "Q34218",
+    "Kitchener": "Q200166",
+    "Waterloo": "Q639408",
+    "Guelph": "Q504114",
+    "London": "Q92561",
+    "Ajax": "Q386567",
+    "Pickering": "Q386626",
+    "Whitby": "Q386338",
+    "Oshawa": "Q211867",
+    "Niagara Falls": "Q274120",
+    "Barrie": "Q34183",
+    "Peterborough": "Q776930",
+}
 SOUTHERN_ONTARIO_BOUNDS = (42.5, 44.5, -81.5, -78.5)
 MIN_ROWS = 500
 USER_AGENT = "CRE-Territory-Engine/1.0 (educational prototype; OSM snapshot builder)"

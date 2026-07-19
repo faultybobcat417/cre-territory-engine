@@ -1,0 +1,18 @@
+{
+  "accepted_mirror": "https://overpass-api.de/api/interpreter",
+  "attempts": [
+    {
+      "rows": 706,
+      "status": "accepted",
+      "url": "https://overpass-api.de/api/interpreter"
+    }
+  ],
+  "complete_address_rows": 217,
+  "fetched_at": "2026-07-19T15:59:03+00:00",
+  "municipality": "Niagara Falls",
+  "rows": 706,
+  "snapshot_date": "2026-07-19",
+  "snapshot_path": "data/v5_osm/niagara_falls/2026-07-19/osm.csv",
+  "snapshot_sha256": "efe38e9252910e29c670091e7e47e32f070ffc5af050a9f54cdd5b1fb9e3b517",
+  "status": "accepted"
+}

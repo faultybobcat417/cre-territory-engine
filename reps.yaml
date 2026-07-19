@@ -1,0 +1,13 @@
+prototype_only: true
+authentication: deferred_v5_non_goal
+collision_cooldown_days: 30
+region: Southern Ontario
+representatives:
+  - name: West Territory Rep
+    zone: West
+    home_base: {name: Mississauga City Hall, lat: 43.5890, lon: -79.6441}
+    workday: {start: "09:00", end: "17:00"}
+  - name: East Territory Rep
+    zone: East
+    home_base: {name: Toronto City Hall, lat: 43.6535, lon: -79.3839}
+    workday: {start: "09:00", end: "17:00"}

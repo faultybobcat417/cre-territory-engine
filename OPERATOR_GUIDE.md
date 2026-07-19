@@ -1,5 +1,17 @@
 # Operator Guide
 
+## v5 day in the life
+
+1. Run `./daily_update.sh` before the field day and open the generated workbook.
+2. Start with overdue follow-ups at the top of WEEK_PLAN, then use ROUTE for the numbered ten.
+3. Read INTEL's business-specific strongest signal, biggest gap, chain playbook, permit/date, and research checklist. Research steps are prompts, not collected facts.
+4. Use the offline map without network; enable the canvas universe only when exploring. The separate online map requires internet for Esri imagery.
+5. At the stop, verify the operating business and ask for the role controlling property decisions. Do not record a person's name.
+6. In FEEDBACK record the ordered funnel booleans, outcome, follow-up date, and lease expiry only when actually learned. Mark `FIELD_OBSERVED`; rehearsal rows must be `SIMULATED_DEMO`.
+7. At day end run the timeline/health commands in RUNBOOK. Manager rollup shows funnel, velocity assumptions, leaderboard, and quarantined review queue.
+
+The CANDIDATES sheet is the complete scored universe and shows expected value, risk-adjusted score, uncertainty, eligibility, route flags, transit, vacancy status, expiry, chain basis, and sources. Low or zero score does not mean "bad business"; it means low priority under current evidence and weights.
+
 ## Run the day
 
 1. Open `config.yaml` in any text editor.
