@@ -26,4 +26,19 @@
 | feedback-adjusted prior | Guarded learning by category×engine | Beta posterior toward base, minimum n, per-pair clamp | Dynamic after field feedback | Selected exposure, rep inconsistency, and outcome gaming remain; audit log required |
 | P(need), P(reach), urgency | Explainable objective components | Configured weighted equations, clipped where probabilistic | Daily | Components are model outputs, not verified facts |
 | confidence_score/band | Evidence quality/consistency, not conversion probability | Weighted agreement, freshness, reliability, coverage | Daily | Can be high when all available proxies agree but the core intent assumption is wrong |
-| priority_score | Relative commercial visit value | Multiplicative objective less travel penalty | Daily | Sensitive to configured priors and value; should be calibrated on real outcomes |
+| priority_score | Relative commercial visit value | Configured positive family contributions less configured cost contribution | Daily | Sensitive to priors and family weights; should be calibrated on real outcomes |
+
+## v3 municipal and score-family additions
+
+| Feature | Meaning | Construction | Main limitation |
+|---|---|---|---|
+| municipal_match | Independent municipal evidence near a candidate | Exact normalized address for eatery licences or same-municipality permit within 0.10 km | Does not prove the named business owns, occupies, or filed the municipal row |
+| permit_count_recent / baseline | Local event-window counts | Dated permits around candidate, split by configured windows | Multiple candidates can share a nearby permit; spatial dependence is expected |
+| permit_rate_ratio | Recent-to-baseline local rate | Exposure-normalized windows with zero-safe denominator | Unstable at low counts; minimum-count flag guard applies |
+| market_change_score/flag | Capped change signal | Permit spikes plus prior/current deltas when a prior snapshot exists | Current production has no previous OSM snapshot; flags are permit spikes only |
+| family_fit | Engine/profile compatibility | Configured signal mix | Priors are expert hypotheses, not learned truth |
+| family_intent | Relative need/change evidence | Prior, permit intent, market change, OSM edit proxy | Mostly inferred; edit recency is unreliable |
+| family_reachability | Expected field access | Reach prior, density, roads, low saturation | Not a verified contact probability |
+| family_timing | Evidence recency | Snapshot, permit, and market-change freshness | Fresh records can still be irrelevant |
+| family_mandate_value | Relative commercial value | Configured category index | Not an appraisal or expected fee |
+| family_cost | Normalized start distance | Straight-line distance / configured normalization | Not live traffic or network distance |

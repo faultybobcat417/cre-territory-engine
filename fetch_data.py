@@ -45,6 +45,9 @@ area["name"="{municipality}"]["boundary"="administrative"]{wikidata_filter}->.a;
   nwr["name"]["building"="warehouse"](area.a);
   nwr["name"]["amenity"~"^(restaurant|cafe|fast_food|dentist|clinic|hospital)$"](area.a);
   nwr["name"]["craft"](area.a);
+  nwr["name"]["disused:shop"](area.a);
+  nwr["name"]["abandoned:shop"](area.a);
+  nwr["name"]["shop"="vacant"](area.a);
 );
 out center tags meta qt;
 """.strip()
@@ -89,7 +92,9 @@ def clean_text(value: Any) -> str:
 
 def classify(tags: dict[str, Any]) -> tuple[str, str]:
     amenity = clean_text(tags.get("amenity")).lower()
-    shop = clean_text(tags.get("shop")).lower()
+    shop = clean_text(
+        tags.get("shop") or tags.get("disused:shop") or tags.get("abandoned:shop")
+    ).lower()
     office = clean_text(tags.get("office")).lower()
     industrial = clean_text(tags.get("industrial")).lower()
     building = clean_text(tags.get("building")).lower()
@@ -154,6 +159,15 @@ def parse_elements(payload: dict[str, Any], municipality: str, fetched_at: str) 
         osm_id = f"{osm_type}/{numeric_id}"
         shop = clean_text(tags.get("shop")).lower()
         amenity = clean_text(tags.get("amenity")).lower()
+        closed_tags = {
+            key: clean_text(tags.get(key))
+            for key in ("disused", "abandoned", "vacant", "disused:shop", "abandoned:shop")
+            if clean_text(tags.get(key))
+        }
+        operational_status = "possibly_closed" if (
+            shop == "vacant"
+            or any(str(value).casefold() not in {"", "no", "false", "0"} for value in closed_tags.values())
+        ) else "operating_unverified"
         address = make_address(tags, municipality)
         rows.append(
             {
@@ -172,6 +186,13 @@ def parse_elements(payload: dict[str, Any], municipality: str, fetched_at: str) 
                 "source_timestamp": clean_text(element.get("timestamp")),
                 "source_reliability": 0.78,
                 "raw_primary_tag": primary_tag,
+                "website": clean_text(tags.get("contact:website") or tags.get("website")),
+                "phone": clean_text(tags.get("contact:phone") or tags.get("phone")),
+                "email": clean_text(tags.get("contact:email") or tags.get("email")),
+                "opening_hours": clean_text(tags.get("opening_hours")),
+                "brand": clean_text(tags.get("brand")),
+                "operational_status": operational_status,
+                "closed_evidence": json.dumps(closed_tags, sort_keys=True) if closed_tags else "",
                 "is_anchor": shop in {"mall", "supermarket", "department_store", "wholesale"}
                 or amenity == "hospital",
             }

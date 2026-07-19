@@ -1,0 +1,53 @@
+{
+  "attempts": [
+    {
+      "rows": 6000,
+      "source": "Mississauga building permits",
+      "source_modified_at": "2026-07-02",
+      "started_at": "2026-07-19T01:02:30+00:00",
+      "status": "accepted",
+      "url": "https://services6.arcgis.com/hM5ymMLbxIyWTjn2/arcgis/rest/services/Issued_Building_Permits/FeatureServer/0",
+      "where": "ISSUE_DATE >= DATE '2025-01-01'"
+    },
+    {
+      "rows": 2225,
+      "source": "Mississauga licensed eateries",
+      "source_modified_at": "2019-08-27",
+      "started_at": "2026-07-19T01:02:33+00:00",
+      "status": "accepted",
+      "url": "https://services6.arcgis.com/hM5ymMLbxIyWTjn2/arcgis/rest/services/Mississauga_Licensed_Eateries/FeatureServer/0",
+      "where": "1=1"
+    },
+    {
+      "rows": 16702,
+      "source": "Brampton building permits \u2014 GeoHub cached CSV mirror",
+      "source_modified_at": "Wed, 15 Jul 2026 10:57:29 GMT",
+      "started_at": "2026-07-19T01:02:34+00:00",
+      "status": "accepted",
+      "url": "https://geohub.brampton.ca/api/download/v1/items/f1c647c68b0f429a8575f200a803bce8/csv?layers=0",
+      "where": "ISSUEDATE >= 2025-01-01 applied locally after official download"
+    },
+    {
+      "rows": 5284,
+      "source": "Mississauga street centrelines",
+      "source_modified_at": "2026-07-01",
+      "started_at": "2026-07-19T01:02:43+00:00",
+      "status": "accepted",
+      "url": "https://services6.arcgis.com/hM5ymMLbxIyWTjn2/arcgis/rest/services/StreetCentreline/FeatureServer/0",
+      "where": "TYPE IN ('HWY','MJRCLS','MJRCOL','MNRCLS','MNRCOL','RAMP')"
+    }
+  ],
+  "fetched_at": "2026-07-19T01:02:30+00:00",
+  "municipal_path": "data/municipal_2026-07-19.csv",
+  "municipal_rows": 24927,
+  "municipal_rows_by_source": {
+    "City of Brampton Building Permits": 16702,
+    "City of Mississauga Building Permits": 6000,
+    "City of Mississauga Licensed Eateries": 2225
+  },
+  "municipal_sha256": "48b32367821335861cb08ad5aadfb2f749c30f5d0260991f2f46c9509591e09a",
+  "road_path": "data/roads_mississauga_2026-07-19.csv",
+  "road_rows": 5284,
+  "road_sha256": "34ee8749f4ce32356e3543b1e3879bbbf51aa99392355e6b36b60cfb3cc6f646",
+  "since": "2025-01-01"
+}

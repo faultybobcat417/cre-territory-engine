@@ -67,7 +67,21 @@ def main() -> int:
         f"estimated_driving_km={result.manifest['route']['estimated_driving_km']:.3f} "
         f"estimated_total_minutes={result.manifest['route']['estimated_total_minutes']:.1f}"
     )
-    for filename in ("daily_list.csv", "daily_list.xlsx", "daily_map.html", "run_manifest.json"):
+    for filename in (
+        "daily_list.csv",
+        "daily_list.xlsx",
+        "daily_map.html",
+        "daily_map_online.html",
+        "day_schedule.csv",
+        "daily_route.ics",
+        "week_plan.csv",
+        "territories.geojson",
+        "territory_assignments.csv",
+        "leads_export.csv",
+        "interaction_timeline.csv",
+        "market_changes.csv",
+        "run_manifest.json",
+    ):
         print(f"created={result.output_dir / filename}")
     return 0
 

@@ -6,437 +6,510 @@
     "feedback_exclusions": 2911,
     "minimum_confidence_filter": 2911,
     "municipality_filter": 8342,
+    "operational_status_filter": 8342,
     "operator_exclusions": 2911,
     "opportunity_type_filter": 2911,
     "snapshot_loaded": 8342,
     "travel_radius_filter": 2911
   },
-  "config_sha256": "258deac6aae1642d2a771212f653a1c9831a4453b55c8b5bdb6e36063c783b48",
+  "config_sha256": "3afd26b374b58d9cfdaa57c8cad92f37098aa35d45435a111430f08dba1d2310",
   "degraded_sources": [
-    "listing_and_vacancy_signals_unavailable",
-    "municipal_open_data_not_ingested"
+    "listing_and_vacancy_signals_unavailable"
   ],
   "eligible_engine_winner_counts": {
-    "leasing_tenant": 2911
+    "buyer": 159,
+    "investor": 1515,
+    "leasing_landlord": 300,
+    "leasing_tenant": 937
   },
   "feedback_adjustments_applied": {},
   "feedback_path": "data/feedback_log.csv",
   "feedback_rows": 0,
   "feedback_sha256": "c0478ed30dca973fc2796d94d06e3a10dad9d494c40e73158334c1308d7b1b12",
   "generated_at": "2026-07-18T08:00:00-04:00",
+  "market_change_detection": {
+    "change_counts": {
+      "permit_spike": 101
+    },
+    "current_rows": 8342,
+    "municipal_rows": 24927,
+    "previous_rows": 0,
+    "previous_snapshot_available": false
+  },
+  "market_change_flags_selected": 0,
+  "municipal_join": {
+    "candidate_rows": 8342,
+    "licence_address_matches": 623,
+    "match_radius_km": 0.1,
+    "match_rate_pct": 68.3649,
+    "matched_candidates": 5703,
+    "path": "data/municipal_2026-07-19.csv",
+    "permit_proximity_matches": 5430,
+    "rows": 24927,
+    "sha256": "48b32367821335861cb08ad5aadfb2f749c30f5d0260991f2f46c9509591e09a"
+  },
+  "operations": {
+    "crm_export_rows": 10,
+    "day_schedule_rows": 10,
+    "day_schedule_within_workday": true,
+    "interaction_timeline_rows": 0,
+    "resurfaced_visits": 0,
+    "territory_representative_counts": {
+      "Rep 1": 25,
+      "Rep 2": 25
+    },
+    "week_plan_business_days": 5,
+    "week_plan_constraints_relaxed": false,
+    "week_plan_rows": 50
+  },
   "priority_scores_route_order": [
-    19.16516673,
-    34.10816286,
-    33.64029302,
-    33.51092268,
-    33.44687214,
-    33.38798068,
-    33.38954586,
-    19.31096772,
-    18.5703479,
-    18.40059056
+    73.20039224,
+    70.33147857,
+    70.44051815,
+    71.55840765,
+    71.64253538,
+    69.55150798,
+    69.52627992,
+    69.49282477,
+    69.46234526,
+    72.08411976
   ],
   "recommendation_osm_ids": [
-    "node/5010933312",
-    "way/34550609",
-    "way/34550599",
-    "way/34550591",
-    "way/34550590",
-    "way/34550586",
-    "way/34550585",
-    "node/1907558113",
-    "node/3917214814",
-    "node/8873787917"
+    "node/1352969238",
+    "node/1352953804",
+    "node/1818454074",
+    "node/1818454155",
+    "node/12960201506",
+    "node/415208016",
+    "node/1818454092",
+    "node/1881809159",
+    "node/1881809270",
+    "node/3892659282"
   ],
   "representative": "Southern Ontario Demo Rep",
-  "roads_path": "data/roads_demo.csv",
-  "roads_sha256": "a0a53866bcb3bfc5c1a46267e5958969d8c5030b9bed53cb9db2a0b38d00f0a9",
+  "roads": [
+    {
+      "path": "data/roads_demo.csv",
+      "sha256": "a0a53866bcb3bfc5c1a46267e5958969d8c5030b9bed53cb9db2a0b38d00f0a9"
+    },
+    {
+      "path": "data/roads_mississauga_2026-07-19.csv",
+      "sha256": "34ee8749f4ce32356e3543b1e3879bbbf51aa99392355e6b36b60cfb3cc6f646"
+    }
+  ],
   "route": {
-    "estimated_driving_km": 9.299,
-    "estimated_total_minutes": 197.4,
-    "straight_line_route_km": 7.439
+    "estimated_driving_km": 8.688,
+    "estimated_total_minutes": 196.3,
+    "straight_line_route_km": 6.95
   },
   "run_date": "2026-07-18",
   "seed": 20260718,
+  "selected_engine_winner_counts": {
+    "buyer": 2,
+    "leasing_landlord": 4,
+    "leasing_tenant": 4
+  },
   "snapshot_join_verified": 10,
   "snapshot_path": "data/snapshot_demo.csv",
   "snapshot_sha256": "5e336fbeaf3ceff8d8fec2a4f2f81a46505a8792cee9baec1e776834e8e1cfd5",
   "territory": {
-    "chosen_cluster": 21,
-    "chosen_cluster_utility": 276.181624,
+    "chosen_cluster": 42,
+    "chosen_cluster_utility": 706.286304,
     "clusters": [
       {
         "candidates": 18,
-        "centroid_start_km": 1.5228,
+        "centroid_start_km": 1.4903,
         "cluster": 0,
         "eligible": true,
-        "top_n_utility": 195.562433
+        "top_n_utility": 597.523727
       },
       {
         "candidates": 82,
-        "centroid_start_km": 15.5635,
+        "centroid_start_km": 15.2693,
         "cluster": 1,
         "eligible": true,
-        "top_n_utility": 255.127598
+        "top_n_utility": 606.398402
       },
       {
         "candidates": 68,
-        "centroid_start_km": 7.7801,
+        "centroid_start_km": 7.4924,
         "cluster": 2,
         "eligible": true,
-        "top_n_utility": 197.407459
+        "top_n_utility": 618.654139
       },
       {
         "candidates": 30,
-        "centroid_start_km": 7.2109,
+        "centroid_start_km": 7.1857,
         "cluster": 3,
         "eligible": true,
-        "top_n_utility": 189.93582
+        "top_n_utility": 547.576127
       },
       {
         "candidates": 40,
-        "centroid_start_km": 17.3064,
+        "centroid_start_km": 17.3865,
         "cluster": 4,
         "eligible": true,
-        "top_n_utility": 258.068571
+        "top_n_utility": 536.820355
       },
       {
         "candidates": 160,
-        "centroid_start_km": 4.8045,
+        "centroid_start_km": 4.7891,
         "cluster": 5,
         "eligible": true,
-        "top_n_utility": 223.17534
+        "top_n_utility": 703.270713
       },
       {
         "candidates": 156,
-        "centroid_start_km": 5.1197,
+        "centroid_start_km": 5.0904,
         "cluster": 6,
         "eligible": true,
-        "top_n_utility": 248.470178
+        "top_n_utility": 610.600097
       },
       {
         "candidates": 91,
-        "centroid_start_km": 6.2521,
+        "centroid_start_km": 6.0774,
         "cluster": 7,
         "eligible": true,
-        "top_n_utility": 205.492581
+        "top_n_utility": 671.814875
       },
       {
         "candidates": 104,
-        "centroid_start_km": 7.5849,
+        "centroid_start_km": 7.5806,
         "cluster": 8,
         "eligible": true,
-        "top_n_utility": 217.821364
+        "top_n_utility": 587.710636
       },
       {
         "candidates": 323,
-        "centroid_start_km": 0.1822,
+        "centroid_start_km": 0.2154,
         "cluster": 9,
         "eligible": true,
-        "top_n_utility": 260.310064
+        "top_n_utility": 676.472446
       },
       {
         "candidates": 174,
-        "centroid_start_km": 6.6241,
+        "centroid_start_km": 6.4753,
         "cluster": 10,
         "eligible": true,
-        "top_n_utility": 224.321435
+        "top_n_utility": 606.558831
       },
       {
         "candidates": 7,
         "centroid_start_km": 11.2457,
         "cluster": 11,
         "eligible": false,
-        "top_n_utility": 92.729693
+        "top_n_utility": 316.983813
       },
       {
         "candidates": 70,
-        "centroid_start_km": 14.9461,
+        "centroid_start_km": 15.212,
         "cluster": 12,
         "eligible": true,
-        "top_n_utility": 213.092337
+        "top_n_utility": 635.715948
       },
       {
         "candidates": 47,
-        "centroid_start_km": 11.1232,
+        "centroid_start_km": 11.2973,
         "cluster": 13,
         "eligible": true,
-        "top_n_utility": 198.465016
+        "top_n_utility": 544.74869
       },
       {
         "candidates": 16,
-        "centroid_start_km": 23.8696,
+        "centroid_start_km": 23.7487,
         "cluster": 14,
-        "eligible": true,
-        "top_n_utility": 136.311898
+        "eligible": false,
+        "top_n_utility": 304.55956
       },
       {
         "candidates": 53,
-        "centroid_start_km": 1.9064,
+        "centroid_start_km": 2.2046,
         "cluster": 15,
         "eligible": true,
-        "top_n_utility": 199.743532
+        "top_n_utility": 630.627053
       },
       {
         "candidates": 25,
-        "centroid_start_km": 11.8349,
+        "centroid_start_km": 11.9291,
         "cluster": 16,
-        "eligible": true,
-        "top_n_utility": 179.690207
+        "eligible": false,
+        "top_n_utility": 496.343299
       },
       {
         "candidates": 59,
-        "centroid_start_km": 6.4398,
+        "centroid_start_km": 6.6399,
         "cluster": 17,
         "eligible": true,
-        "top_n_utility": 189.973239
+        "top_n_utility": 588.55469
       },
       {
         "candidates": 18,
-        "centroid_start_km": 20.4844,
+        "centroid_start_km": 20.7113,
         "cluster": 18,
         "eligible": true,
-        "top_n_utility": 171.590854
+        "top_n_utility": 497.977637
       },
       {
         "candidates": 20,
-        "centroid_start_km": 18.7977,
+        "centroid_start_km": 18.7854,
         "cluster": 19,
         "eligible": true,
-        "top_n_utility": 218.079751
+        "top_n_utility": 547.747543
       },
       {
         "candidates": 152,
-        "centroid_start_km": 2.3629,
+        "centroid_start_km": 2.4235,
         "cluster": 20,
         "eligible": true,
-        "top_n_utility": 236.083928
+        "top_n_utility": 704.927719
       },
       {
         "candidates": 54,
-        "centroid_start_km": 4.6827,
+        "centroid_start_km": 4.7152,
         "cluster": 21,
         "eligible": true,
-        "top_n_utility": 276.181624
+        "top_n_utility": 602.97471
       },
       {
         "candidates": 44,
-        "centroid_start_km": 17.5843,
+        "centroid_start_km": 17.4689,
         "cluster": 22,
         "eligible": true,
-        "top_n_utility": 229.95655
+        "top_n_utility": 610.895621
       },
       {
         "candidates": 14,
-        "centroid_start_km": 16.7226,
+        "centroid_start_km": 16.842,
         "cluster": 23,
-        "eligible": true,
-        "top_n_utility": 158.211088
+        "eligible": false,
+        "top_n_utility": 453.902282
       },
       {
         "candidates": 33,
-        "centroid_start_km": 18.6168,
+        "centroid_start_km": 18.4961,
         "cluster": 24,
         "eligible": true,
-        "top_n_utility": 201.670231
+        "top_n_utility": 598.225619
       },
       {
         "candidates": 33,
-        "centroid_start_km": 14.0684,
+        "centroid_start_km": 13.6874,
         "cluster": 25,
         "eligible": true,
-        "top_n_utility": 195.036632
+        "top_n_utility": 489.675887
       },
       {
         "candidates": 29,
-        "centroid_start_km": 13.1847,
+        "centroid_start_km": 13.1972,
         "cluster": 26,
         "eligible": true,
-        "top_n_utility": 180.996483
+        "top_n_utility": 512.347894
       },
       {
         "candidates": 20,
-        "centroid_start_km": 5.8866,
+        "centroid_start_km": 6.1722,
         "cluster": 27,
         "eligible": true,
-        "top_n_utility": 173.326376
+        "top_n_utility": 625.896958
       },
       {
         "candidates": 69,
-        "centroid_start_km": 2.5318,
+        "centroid_start_km": 2.4678,
         "cluster": 28,
         "eligible": true,
-        "top_n_utility": 224.838588
+        "top_n_utility": 592.49601
       },
       {
         "candidates": 64,
-        "centroid_start_km": 6.3261,
+        "centroid_start_km": 6.1286,
         "cluster": 29,
         "eligible": true,
-        "top_n_utility": 197.654755
+        "top_n_utility": 652.819537
       },
       {
         "candidates": 40,
-        "centroid_start_km": 10.6931,
+        "centroid_start_km": 10.655,
         "cluster": 30,
         "eligible": true,
-        "top_n_utility": 258.522793
+        "top_n_utility": 623.321113
       },
       {
         "candidates": 85,
-        "centroid_start_km": 9.1211,
+        "centroid_start_km": 8.551,
         "cluster": 31,
         "eligible": true,
-        "top_n_utility": 190.25845
+        "top_n_utility": 526.985341
       },
       {
         "candidates": 24,
-        "centroid_start_km": 7.5161,
+        "centroid_start_km": 7.4978,
         "cluster": 32,
         "eligible": true,
-        "top_n_utility": 190.866221
+        "top_n_utility": 537.896113
       },
       {
         "candidates": 24,
-        "centroid_start_km": 8.388,
+        "centroid_start_km": 8.4206,
         "cluster": 33,
         "eligible": true,
-        "top_n_utility": 167.63771
+        "top_n_utility": 525.720623
       },
       {
         "candidates": 52,
-        "centroid_start_km": 2.0742,
+        "centroid_start_km": 1.6813,
         "cluster": 34,
         "eligible": true,
-        "top_n_utility": 242.486304
+        "top_n_utility": 660.468194
       },
       {
         "candidates": 37,
-        "centroid_start_km": 9.2623,
+        "centroid_start_km": 9.2448,
         "cluster": 35,
         "eligible": true,
-        "top_n_utility": 191.202613
+        "top_n_utility": 536.697071
       },
       {
         "candidates": 52,
-        "centroid_start_km": 6.6154,
+        "centroid_start_km": 6.7244,
         "cluster": 36,
         "eligible": true,
-        "top_n_utility": 180.390312
+        "top_n_utility": 553.786233
       },
       {
         "candidates": 10,
-        "centroid_start_km": 22.6337,
+        "centroid_start_km": 23.013,
         "cluster": 37,
-        "eligible": true,
-        "top_n_utility": 115.356705
+        "eligible": false,
+        "top_n_utility": 218.395114
       },
       {
         "candidates": 24,
-        "centroid_start_km": 8.6361,
+        "centroid_start_km": 8.7762,
         "cluster": 38,
         "eligible": true,
-        "top_n_utility": 183.860487
+        "top_n_utility": 596.897637
       },
       {
         "candidates": 27,
-        "centroid_start_km": 7.85,
+        "centroid_start_km": 7.5725,
         "cluster": 39,
         "eligible": true,
-        "top_n_utility": 160.331267
+        "top_n_utility": 501.039111
       },
       {
         "candidates": 14,
-        "centroid_start_km": 13.3299,
+        "centroid_start_km": 13.204,
         "cluster": 40,
         "eligible": true,
-        "top_n_utility": 175.997052
+        "top_n_utility": 517.638881
       },
       {
         "candidates": 22,
-        "centroid_start_km": 5.1646,
+        "centroid_start_km": 5.2095,
         "cluster": 41,
         "eligible": true,
-        "top_n_utility": 169.426741
+        "top_n_utility": 542.551389
       },
       {
         "candidates": 139,
-        "centroid_start_km": 6.0783,
+        "centroid_start_km": 6.2757,
         "cluster": 42,
         "eligible": true,
-        "top_n_utility": 246.08125
+        "top_n_utility": 706.286304
       },
       {
         "candidates": 14,
         "centroid_start_km": 19.4296,
         "cluster": 43,
         "eligible": true,
-        "top_n_utility": 182.721671
+        "top_n_utility": 463.752512
       },
       {
         "candidates": 11,
-        "centroid_start_km": 22.6682,
+        "centroid_start_km": 22.3431,
         "cluster": 44,
-        "eligible": true,
-        "top_n_utility": 152.754236
+        "eligible": false,
+        "top_n_utility": 305.506208
       },
       {
         "candidates": 22,
-        "centroid_start_km": 2.2233,
+        "centroid_start_km": 2.2522,
         "cluster": 45,
         "eligible": true,
-        "top_n_utility": 172.194109
+        "top_n_utility": 564.793982
       },
       {
         "candidates": 18,
-        "centroid_start_km": 4.9629,
+        "centroid_start_km": 4.7604,
         "cluster": 46,
         "eligible": true,
-        "top_n_utility": 159.498066
+        "top_n_utility": 527.552776
       },
       {
         "candidates": 28,
-        "centroid_start_km": 8.6629,
+        "centroid_start_km": 8.8853,
         "cluster": 47,
-        "eligible": true,
-        "top_n_utility": 165.147388
+        "eligible": false,
+        "top_n_utility": 472.264601
       },
       {
         "candidates": 41,
-        "centroid_start_km": 19.2698,
+        "centroid_start_km": 19.2046,
         "cluster": 48,
         "eligible": true,
-        "top_n_utility": 201.02107
+        "top_n_utility": 584.088934
       },
       {
         "candidates": 46,
-        "centroid_start_km": 14.3166,
+        "centroid_start_km": 14.3278,
         "cluster": 49,
         "eligible": true,
-        "top_n_utility": 241.665504
+        "top_n_utility": 632.992127
       },
       {
         "candidates": 38,
-        "centroid_start_km": 3.2623,
+        "centroid_start_km": 3.2415,
         "cluster": 50,
         "eligible": true,
-        "top_n_utility": 199.148419
+        "top_n_utility": 577.876178
       },
       {
         "candidates": 13,
-        "centroid_start_km": 11.0734,
+        "centroid_start_km": 10.8812,
         "cluster": 51,
         "eligible": true,
-        "top_n_utility": 171.973846
+        "top_n_utility": 489.461711
       },
       {
         "candidates": 57,
-        "centroid_start_km": 5.3288,
+        "centroid_start_km": 5.5228,
         "cluster": 52,
         "eligible": true,
-        "top_n_utility": 207.091466
+        "top_n_utility": 662.2176
       }
     ],
-    "number_of_clusters": 53
+    "number_of_clusters": 53,
+    "selected_address_counts": {
+      "mississauga|102|lakeshore|road|east": 1,
+      "mississauga|103|lakeshore|road|east": 1,
+      "mississauga|114|lakeshore|road|east": 1,
+      "mississauga|115|lakeshore|road|east": 1,
+      "mississauga|12|front|street|south": 1,
+      "mississauga|83|lakeshore|road|east": 1,
+      "mississauga|85|lakeshore|road|east": 1,
+      "mississauga|89|high|street|east": 1,
+      "mississauga|89|lakeshore|road|east": 1,
+      "mississauga|91|lakeshore|road|east": 1
+    },
+    "selected_category_counts": {
+      "food_service": 4,
+      "medical": 2,
+      "office": 4
+    },
+    "selection_constraints": {
+      "max_per_address": 2,
+      "max_per_category": 4,
+      "max_per_engine": 10
+    }
   }
 }

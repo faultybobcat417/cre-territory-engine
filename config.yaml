@@ -1,11 +1,17 @@
-# Daily operator settings. Values under scoring_weights should be changed only after review.
+# Daily operator settings. Scoring and signal-engineering values require review.
 date: "2026-07-18"
 run_time_local: "08:00:00-04:00"
 representative: "Southern Ontario Demo Rep"
 snapshot_path: "data/snapshot_demo.csv"
+previous_snapshot_path: ""
 roads_path: "data/roads_demo.csv"
+roads_paths:
+  - "data/roads_demo.csv"
+  - "data/roads_mississauga_2026-07-19.csv"
+municipal_path: "data/municipal_2026-07-19.csv"
 feedback_path: "data/feedback_log.csv"
 update_log_path: "data/update_log.jsonl"
+location_notes_path: "data/location_notes.json"
 
 start_location:
   name: "Mississauga City Hall"
@@ -30,10 +36,16 @@ opportunity_types:
   - "investor"
   - "leasing"
 number_of_recommendations: 10
+selection_constraints:
+  max_per_address: 2
+  max_per_category: 4
+  max_per_engine: 10
 previously_visited: []
 excluded_businesses: []
 excluded_osm_ids: []
 excluded_industries: []
+excluded_operational_status:
+  - "possibly_closed"
 minimum_confidence: 0.42
 require_complete_street_address: true
 
@@ -43,6 +55,8 @@ freshness:
   half_life_days:
     source_snapshot: 365
     osm_element_edit: 180
+    municipal_permit: 180
+    municipal_licence: 365
 
 geography:
   density_radius_km: 1.5
@@ -53,22 +67,59 @@ geography:
   driving_distance_multiplier: 1.25
   average_driving_speed_kmh: 32.0
   dwell_minutes_per_stop: 18.0
+  municipal_match_radius_km: 0.10
+  market_change_radius_km: 1.0
+  travel_cost_normalization_km: 25.0
+
+signal_engineering:
+  property_mix_full_density_count: 8.0
+  coverage_base_classes: 4.0
+  coverage_total_classes: 10.0
 
 scoring_weights:
-  probability_floor: 0.02
-  probability_ceiling: 0.95
-  need_base_multiplier: 0.68
-  need_signal_multiplier: 0.64
-  reach_base_multiplier: 0.72
-  reach_density_weight: 0.18
-  reach_accessibility_weight: 0.16
-  reach_saturation_weight: 0.08
-  urgency_recent_weight: 0.12
-  urgency_imbalance_weight: 0.10
   priority_scale: 100.0
-  travel_penalty_per_km: 0.22
   agreement_margin_weight: 0.45
   agreement_signal_weight: 0.55
+
+# Six auditable scoring families. Every coefficient used by score_candidates is
+# declared here; costs are subtracted while the other families are additive.
+scoring_families:
+  fit:
+    signal_mix: 1.00
+  intent:
+    adapted_prior: 0.45
+    permit_intent_score: 0.35
+    market_change_score: 0.15
+    recent_edit_proxy: 0.05
+  reachability:
+    category_reach: 0.45
+    local_density_score: 0.20
+    corridor_access_score: 0.20
+    low_competitive_saturation: 0.15
+  timing:
+    freshness_score: 0.45
+    permit_freshness_score: 0.35
+    market_change_score: 0.20
+  mandate_value:
+    category_mandate_value: 1.00
+  cost:
+    normalized_travel_cost: 1.00
+
+engine_family_weights:
+  buyer: {fit: 0.18, intent: 0.25, reachability: 0.12, timing: 0.15, mandate_value: 0.30, cost: 0.18}
+  seller: {fit: 0.22, intent: 0.30, reachability: 0.10, timing: 0.18, mandate_value: 0.20, cost: 0.14}
+  investor: {fit: 0.20, intent: 0.21, reachability: 0.16, timing: 0.13, mandate_value: 0.30, cost: 0.16}
+  leasing_landlord: {fit: 0.25, intent: 0.22, reachability: 0.15, timing: 0.18, mandate_value: 0.20, cost: 0.14}
+  leasing_tenant: {fit: 0.24, intent: 0.25, reachability: 0.20, timing: 0.17, mandate_value: 0.14, cost: 0.12}
+
+market_change:
+  recent_window_days: 90
+  baseline_window_days: 180
+  permit_ratio_for_flag: 1.5
+  minimum_recent_permits: 3
+  engine_probability_temperature: 10.0
+  grid_decimal_places: 2
+  closure_cluster_threshold: 3
 
 confidence_weights:
   agreement: 0.35
@@ -126,27 +177,27 @@ category_priors:
   industrial/warehouse:
     reach: 0.66
     mandate_value: 0.95
-    buyer: 0.34
-    seller: 0.31
-    investor: 0.38
-    leasing_landlord: 0.42
-    leasing_tenant: 0.58
+    buyer: 0.64
+    seller: 0.30
+    investor: 0.50
+    leasing_landlord: 0.46
+    leasing_tenant: 0.56
   retail:
     reach: 0.62
     mandate_value: 0.58
-    buyer: 0.20
+    buyer: 0.26
     seller: 0.22
-    investor: 0.29
+    investor: 0.64
     leasing_landlord: 0.45
-    leasing_tenant: 0.50
+    leasing_tenant: 0.48
   office:
     reach: 0.57
     mandate_value: 0.70
     buyer: 0.22
     seller: 0.24
-    investor: 0.31
-    leasing_landlord: 0.49
-    leasing_tenant: 0.53
+    investor: 0.38
+    leasing_landlord: 0.66
+    leasing_tenant: 0.52
   food_service:
     reach: 0.68
     mandate_value: 0.48
@@ -154,23 +205,23 @@ category_priors:
     seller: 0.18
     investor: 0.24
     leasing_landlord: 0.42
-    leasing_tenant: 0.55
+    leasing_tenant: 0.68
   medical:
     reach: 0.54
     mandate_value: 0.76
-    buyer: 0.29
+    buyer: 0.66
     seller: 0.21
     investor: 0.28
     leasing_landlord: 0.37
-    leasing_tenant: 0.57
+    leasing_tenant: 0.50
   services:
     reach: 0.61
     mandate_value: 0.52
     buyer: 0.19
-    seller: 0.20
+    seller: 0.54
     investor: 0.24
     leasing_landlord: 0.38
-    leasing_tenant: 0.47
+    leasing_tenant: 0.45
   other_commercial:
     reach: 0.48
     mandate_value: 0.50
@@ -188,6 +239,19 @@ feedback_learning:
   incorrect_exclusion_threshold: 2
   accepted_evidence_status:
     - "FIELD_OBSERVED"
+  anomaly_guard:
+    maximum_future_minutes: 5
+    rapid_duplicate_minutes: 10
+    all_true_outcome_count: 6
+
+day_planning:
+  workday_start: "09:00"
+  workday_end: "17:00"
+  lunch_start: "12:00"
+  lunch_minutes: 45
+  dwell_minutes: 18
+  follow_up_days: 3
+  representatives: 2
 
 sales_playbook:
   timing:

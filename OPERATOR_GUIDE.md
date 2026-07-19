@@ -6,7 +6,7 @@
 2. Change `date`, `representative`, and `start_location` if needed.
 3. Review municipalities, travel radius, asset classes, opportunity types, exclusions, previously visited names, and minimum confidence.
 4. Save the file and run `.venv/bin/python run.py --config config.yaml` from the project folder.
-5. Open `outputs/<date>/daily_list.xlsx` and `daily_map.html`.
+5. Open `outputs/<date>/daily_list.xlsx` and `daily_map.html`; use `daily_map_online.html` only when internet access and satellite imagery are appropriate.
 
 The run stops instead of inventing rows if fewer than 10 candidates survive. Its error names the lowest-count filtering stage. Widen the radius, lower the confidence threshold, or revise a genuine exclusion only when commercially appropriate.
 
@@ -20,14 +20,14 @@ The run stops instead of inventing rows if fewer than 10 candidates survive. Its
 - `signals/evidence` labels measured fields, proxies, inference, and the unreliable OSM-edit recency signal.
 - `uncertainty/warning` states what must be verified during the visit.
 
-The map is deliberately an offline geometry view. It shows relative position and route order without downloading tiles. Use a normal navigation app separately for turn-by-turn instructions and current road conditions.
+The offline map shows embedded route and representative-territory geometry without tiles. Saved location notes come from `data/location_notes.json`; add one with `.venv/bin/python notes.py <osm-id> "note"` and rerun. The online map loads Esri World Imagery and Leaflet.draw, can create/edit polygons, stores polygon notes in browser local storage, and imports/exports GeoJSON. It is not turn-by-turn navigation.
 
 ## Import into Google Sheets
 
 1. In Google Sheets, choose **File → Import → Upload**.
 2. Upload `daily_list.xlsx`.
-3. Choose **Create new spreadsheet** to preserve both `ROUTE` and `FEEDBACK` tabs.
-4. Confirm the frozen header, filters, confidence colours, and feedback dropdowns.
+3. Choose **Create new spreadsheet** to preserve `ROUTE`, `SCHEDULE`, `WEEK_PLAN`, `LEADS`, and `FEEDBACK`.
+4. Confirm frozen headers, filters, confidence colours, feedback dropdowns, and no formula-error cells.
 
 No Google credentials are needed. The local `.xlsx` remains the auditable source artifact.
 
@@ -39,6 +39,18 @@ The `FEEDBACK` tab contains the same fields as `feedback.py`. Use lowercase `tru
 - `SIMULATED_DEMO` only for a rehearsal; never mix rehearsal rows into production learning.
 
 For local entry, run `.venv/bin/python feedback.py --config config.yaml` and answer the prompts. If outcomes were logged in Google Sheets, export only the `FEEDBACK` tab as CSV, verify its header against `data/feedback_log.csv`, keep a backup, and replace that file before the next run.
+
+For a quick field outcome: `.venv/bin/python quick_log.py 3 not_home --notes "return Tuesday"`. Valid outcomes are `completed`, `not_home`, `missed_visit`, `follow_up`, and `declined`. Quick-log creates a configured follow-up due date. Non-quarantined missed/not-home stops can resurface in the next generated week plan. Use `.venv/bin/python timeline.py` to rebuild the chronological interaction CSV.
+
+Feedback with an invalid/future timestamp, rapid repeat, implausible all-true pattern, or invalid/partial check-in coordinates is retained with `quarantined=true`, `manager_review=required`, and a reason. Quarantined rows cannot affect learning or exclusions. Review the raw observation before correcting or re-entering it.
+
+## Schedule, calendar, territories, and CRM
+
+- `day_schedule.csv` has travel minutes, arrivals, departures, dwell, lunch handling, and `within_workday`.
+- Import `daily_route.ics` only after checking dates/times; events use America/Toronto.
+- `week_plan.csv` has five business days and marks resurfaced misses.
+- `territory_assignments.csv` balances 25 candidates to each of two reps; `territories.geojson` is editable planning geometry.
+- `leads_export.csv` uses common CRM fields and only public location data. Blank website/phone means unavailable. Optional `gspread_sync.py` needs an explicit spreadsheet ID, installed `gspread`, and credentials; otherwise it exits with `SYNC SKIPPED`.
 
 ## Exclusions and repeat coverage
 

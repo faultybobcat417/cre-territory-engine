@@ -14,13 +14,13 @@ The deterministic run on 2026-07-18 produced the following **SIMULATED** expecta
 
 | Strategy | Expected decision-makers | Expected conversations | Expected leads | Expected pipeline value (CAD) | Estimated driving km | False-positive rate | Engine lead lift vs strategy |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| engine | 5.134 | 2.978 | 0.794 | 123,118.857 | 9.299 | 0.921 | 0.000% |
-| random | 5.175 | 3.001 | 0.797 | 85,551.680 | 62.806 | 0.920 | -0.337% |
-| nearest_business | 5.268 | 3.055 | 0.789 | 80,285.500 | 1.503 | 0.921 | 0.695% |
-| business_density | 4.795 | 2.781 | 0.785 | 106,536.037 | 2.281 | 0.922 | 1.217% |
-| fixed_rule | 5.439 | 3.155 | 0.894 | 116,667.369 | 22.929 | 0.911 | -11.171% |
+| engine | 6.951 | 4.031 | 1.106 | 123,606.498 | 8.688 | 0.889 | 0.000% |
+| random | 6.673 | 3.870 | 0.779 | 85,486.825 | 62.806 | 0.922 | 41.943% |
+| nearest_business | 6.885 | 3.993 | 0.685 | 70,082.614 | 1.503 | 0.931 | 61.397% |
+| business_density | 6.968 | 4.041 | 1.341 | 115,898.906 | 0.821 | 0.866 | -17.555% |
+| fixed_rule | 6.934 | 4.022 | 0.690 | 94,338.777 | 2.706 | 0.931 | 60.371% |
 
-The result does **not** show universal dominance: the fixed rule has more simulated leads, nearest business travels less, and the engine has the highest simulated pipeline value with much less travel than random or fixed-rule selection. This honest trade-off is more informative than tuning assumptions until the engine wins every metric.
+The result does **not** show universal dominance: business density has more simulated leads and travels less, while the engine has the highest simulated pipeline value. This trade-off is more informative than tuning assumptions until the engine wins every metric.
 
 ## Proposed real evaluation
 

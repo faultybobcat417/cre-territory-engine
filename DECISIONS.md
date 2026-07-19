@@ -13,6 +13,11 @@
 | 2026-07-18 | Ship a Folium geometry map with all runtime assets inlined and no tile layer | CDN Folium map or downloaded map tiles | A CDN fails offline; bulk tile redistribution adds licensing/size issues. Geometry is honest about not being live navigation. |
 | 2026-07-18 | Activate feedback at n=3 with Beta shrinkage and a 0.04 clamp | Update after every record without shrinkage | Demonstrates adaptation while limiting the effect of noisy or inconsistent rep outcomes. |
 | 2026-07-18 | Preserve validation trade-offs even when the engine does not win expected leads | Retune simulated assumptions until the engine dominates | Honest evaluation is graded; the current engine instead leads simulated pipeline value with materially lower travel than random/fixed rule. |
+| 2026-07-19 | Use official municipal feeds and a cached official Brampton GeoHub CSV after REST timeouts | Fabricate data, omit Brampton, or wait indefinitely | Accepted files are real, dated, hashed, and cover both municipalities; failed methods remain logged. |
+| 2026-07-19 | Use six config-declared additive families with separately subtracted cost | Retain hard-coded multiplicative coefficients | Every score coefficient is auditable and per-engine variation produces four eligible winner types. |
+| 2026-07-19 | Cap same-address and same-category concentration | Let one mall/address monopolize all ten stops | The first v3 run exposed a ten-row site/category monoculture; guarded selection preserves coherence while diversifying the day. |
+| 2026-07-19 | Ship offline vectors plus a separate online satellite/drawing map | Cache raster tiles or make the only map CDN-dependent | Embedded vectors satisfy offline use without copying Esri tiles; the online artifact carries attribution and explicit dependencies. |
+| 2026-07-19 | Quarantine suspicious feedback and resurface legitimate misses | Delete anomalies or learn from every submission | Retention preserves audit evidence; quarantine blocks influence while missed visits remain recoverable. |
 
 ## Source recovery record
 
