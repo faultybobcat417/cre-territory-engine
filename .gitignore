@@ -5,5 +5,9 @@ __pycache__/
 *.pyc
 *.inspect.ndjson
 data/update_log.jsonl
+data/terminal_events.jsonl
+data/location_notes_v2.json
+outputs/2026-07-18/terminal_candidates.csv
+.env
 ~$*
 .DS_Store

@@ -61,7 +61,14 @@
     "intel_rows": 10,
     "interaction_timeline_rows": 0,
     "overdue_follow_ups": 0,
+    "rep_daily_route_counts": {
+      "East Territory Rep": 10,
+      "West Territory Rep": 10
+    },
+    "rep_daily_route_rows": 20,
+    "rep_daily_routes_zero_overlap": true,
     "resurfaced_visits": 0,
+    "terminal_candidate_evidence_rows": 8222,
     "territory_representative_counts": {
       "East Territory Rep": 25,
       "West Territory Rep": 25

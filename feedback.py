@@ -221,7 +221,11 @@ def quarantine_reasons(
     return sorted(set(reasons))
 
 
-def append_feedback(config: dict[str, Any], record: dict[str, str]) -> dict[str, Any]:
+def append_feedback(
+    config: dict[str, Any],
+    record: dict[str, str],
+    additional_anomalies: list[str] | None = None,
+) -> dict[str, Any]:
     feedback_path = Path(config["feedback_path"])
     feedback_path.parent.mkdir(parents=True, exist_ok=True)
     before = read_feedback(feedback_path)
@@ -233,7 +237,9 @@ def append_feedback(config: dict[str, Any], record: dict[str, str]) -> dict[str,
     if not duplicate.empty:
         raise EngineError("an identical representative/location/timestamp feedback record already exists")
     record = {column: str(record.get(column, "")) for column in FEEDBACK_COLUMNS}
-    anomalies = quarantine_reasons(config, before, record)
+    anomalies = sorted(
+        set(quarantine_reasons(config, before, record) + list(additional_anomalies or []))
+    )
     if anomalies:
         record["quarantined"] = "true"
         record["manager_review"] = "required"

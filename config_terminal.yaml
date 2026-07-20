@@ -1,0 +1,57 @@
+candidates_path: "outputs/2026-07-19/terminal_candidates.csv"
+events_path: "data/terminal_events.jsonl"
+notes_path: "data/location_notes_v2.json"
+engine_config_path: "config_v5.yaml"
+representative: "East Territory Rep"
+
+field:
+  checkin_max_distance_m: 500
+  note_auto_link_m: 50
+  checkin_outcomes: [visited, not_home, not_interested]
+  note_tags: [gate/access, contact, hazard, opportunity, general]
+
+funnel:
+  call_outcomes: [no_answer, gatekeeper, callback, dm_conversation, meeting_booked]
+  bant_thresholds:
+    pursue_minimum: 9
+    develop_minimum: 6
+
+category_contact_windows:
+  industrial/warehouse: "09:00–11:00 local"
+  retail: "10:00–11:30 or 14:00–16:00 local"
+  office: "09:30–11:30 local"
+  food_service: "14:00–16:00 local; avoid meal rushes"
+  medical: "13:30–15:30 local"
+  services: "09:30–11:30 local"
+  other_commercial: "10:00–11:30 local"
+
+p_close:
+  stage_label: "HEURISTIC"
+  intercept: -2.50
+  features:
+    priority_score: {weight: 1.40, minimum: 0.0, maximum: 100.0}
+    confidence_score: {weight: 1.00, minimum: 0.0, maximum: 1.0}
+    lease_expiry_score: {weight: 0.80, minimum: 0.0, maximum: 1.0}
+    phone_present: {weight: 0.40, minimum: 0.0, maximum: 1.0}
+    bant_score: {weight: 1.20, minimum: 0.0, maximum: 12.0}
+  calibration_minimum_real_outcomes: 200
+
+# ASSUMED gross mandate-value scenarios used only for relative expected-value ranking.
+mandate_value_cad:
+  buyer: 120000
+  seller: 110000
+  investor: 150000
+  leasing_landlord: 80000
+  leasing_tenant: 70000
+
+verification_grades:
+  A: 0.80
+  B: 0.60
+  C: 0.00
+
+pagination:
+  default_page_size: 50
+  maximum_page_size: 250
+
+map:
+  maximum_points: 5000

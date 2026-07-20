@@ -85,6 +85,7 @@ def main() -> int:
         "rep_daily_routes.csv",
         "leads_export.csv",
         "candidates.csv",
+        "terminal_candidates.csv",
         "intel.csv",
         "lease_expiries.csv",
         "manager_rollup.csv",

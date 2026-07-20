@@ -1308,6 +1308,54 @@ def _inline_folium_dependencies(path: Path) -> None:
     path.write_text(page, encoding="utf-8")
 
 
+def build_terminal_candidate_export(
+    universe_scored: pd.DataFrame,
+    routed: pd.DataFrame,
+    eligible_ids: set[str],
+    tier_by_municipality: dict[str, int],
+) -> pd.DataFrame:
+    """Export exact full-universe evidence without changing the workbook contract."""
+
+    export = universe_scored.copy()
+    families = ("fit", "intent", "reachability", "timing", "mandate_value", "cost")
+    required = {"osm_id", "ranking_score", "municipality"}
+    required.update(f"family_{family}" for family in families)
+    required.update(f"contribution_{family}" for family in families)
+    missing = sorted(required.difference(export.columns))
+    if missing:
+        raise EngineError(f"Terminal candidate evidence is missing exact columns: {missing}")
+    if export["osm_id"].astype(str).duplicated().any():
+        raise EngineError("Terminal candidate evidence contains duplicate osm_id values")
+    route_lookup = routed.set_index("osm_id")["route_position"].to_dict()
+    export["IN_ROUTE"] = export["osm_id"].astype(str).isin(route_lookup)
+    export["route_position"] = (
+        export["osm_id"].astype(str).map(route_lookup).fillna(0).astype(int)
+    )
+    export["eligible_for_daily_selection"] = export["osm_id"].astype(str).isin(eligible_ids)
+    export["rank"] = export["ranking_score"].rank(method="first", ascending=False).astype(int)
+    export["coverage_tier"] = (
+        export["municipality"].map(tier_by_municipality).fillna(2).astype(int)
+    )
+    stable_columns = [
+        "rank", "IN_ROUTE", "route_position", "osm_id", "name", "full_address",
+        "address_quality", "municipality", "coverage_tier", "category", "recommended_engine",
+        "priority_score", "risk_adjusted_score", "uncertainty_index", "confidence_score",
+        "confidence_band", "eligible_for_daily_selection", "lat", "lon", "lease_expiry_date",
+        "lease_expiry_score", "transit_distance_km", "transit_access_score",
+        "vacancy_context_status", "vacancy_context_score", "chain_flag", "chain_basis",
+        "website", "phone", "source_url", "municipal_source_url", "municipal_match",
+        "municipal_match_type", "municipal_record_id", "municipal_event_date",
+        "local_business_count", "local_density_score", "corridor_access_score",
+        "competitive_saturation_proxy", "permit_count_recent", "permit_count_baseline",
+        "permit_rate_ratio", "market_change_score", "market_change_flag", "p_need", "p_reach",
+        "mandate_value_index",
+    ]
+    for family in families:
+        stable_columns.extend([f"family_{family}", f"contribution_{family}"])
+    columns = [column for column in stable_columns if column in export.columns]
+    return export.sort_values(["rank", "osm_id"], kind="mergesort")[columns].reset_index(drop=True)
+
+
 def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool = True) -> RunResult:
     config_path = Path(config_path)
     config = load_config(config_path)
@@ -1364,13 +1412,10 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
 
     route_lookup = routed.set_index("osm_id")["route_position"].to_dict()
     eligible_ids = set(scored["osm_id"].astype(str))
-    candidate_export = universe_scored.copy()
-    candidate_export["IN_ROUTE"] = candidate_export["osm_id"].astype(str).isin(route_lookup)
-    candidate_export["route_position"] = candidate_export["osm_id"].astype(str).map(route_lookup).fillna(0).astype(int)
-    candidate_export["eligible_for_daily_selection"] = candidate_export["osm_id"].astype(str).isin(eligible_ids)
-    candidate_export["rank"] = candidate_export["ranking_score"].rank(method="first", ascending=False).astype(int)
     tier_lookup = {"Mississauga": 1, "Brampton": 1, "Toronto": 1, "Hamilton": 1, "Vaughan": 1, "Markham": 1, "Niagara Falls": 3, "Barrie": 3, "Peterborough": 3}
-    candidate_export["coverage_tier"] = candidate_export["municipality"].map(tier_lookup).fillna(2).astype(int)
+    terminal_candidate_export = build_terminal_candidate_export(
+        universe_scored, routed, eligible_ids, tier_lookup
+    )
     candidate_columns = [
         "rank", "IN_ROUTE", "route_position", "osm_id", "name", "full_address", "municipality",
         "coverage_tier", "category", "recommended_engine", "priority_score", "risk_adjusted_score",
@@ -1379,7 +1424,7 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
         "vacancy_context_status", "vacancy_context_score", "chain_flag", "chain_basis", "website", "phone",
         "source_url", "municipal_source_url",
     ]
-    candidate_export = candidate_export.sort_values(["rank", "osm_id"])[candidate_columns]
+    candidate_export = terminal_candidate_export[candidate_columns].copy()
 
     intel_rows = []
     for _, row in routed.sort_values("route_position").iterrows():
@@ -1494,6 +1539,7 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
             "crm_export_rows": int(len(leads_export)),
             "interaction_timeline_rows": int(len(interaction_timeline)),
             "full_candidate_universe_rows": int(len(candidate_export)),
+            "terminal_candidate_evidence_rows": int(len(terminal_candidate_export)),
             "intel_rows": int(len(intel)),
             "assignment_zero_overlap": not territory_assignments["osm_id"].duplicated().any(),
             "assignment_load_range": int(territory_assignments.groupby("territory_representative").size().max() - territory_assignments.groupby("territory_representative").size().min()),
@@ -1513,6 +1559,9 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
         week_plan.to_csv(output_dir / "week_plan.csv", index=False, lineterminator="\n")
         leads_export.to_csv(output_dir / "leads_export.csv", index=False, lineterminator="\n")
         candidate_export.to_csv(output_dir / "candidates.csv", index=False, lineterminator="\n")
+        terminal_candidate_export.to_csv(
+            output_dir / "terminal_candidates.csv", index=False, lineterminator="\n"
+        )
         intel.to_csv(output_dir / "intel.csv", index=False, lineterminator="\n")
         expiry_dataset.to_csv(output_dir / "lease_expiries.csv", index=False, lineterminator="\n")
         manager_rollup_frame.to_csv(output_dir / "manager_rollup.csv", index=False, lineterminator="\n")

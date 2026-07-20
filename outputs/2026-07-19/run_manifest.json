@@ -69,6 +69,7 @@
     "rep_daily_route_rows": 20,
     "rep_daily_routes_zero_overlap": true,
     "resurfaced_visits": 0,
+    "terminal_candidate_evidence_rows": 34173,
     "territory_representative_counts": {
       "East Territory Rep": 25,
       "West Territory Rep": 25
