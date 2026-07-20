@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import io
-from typing import Any
+from typing import Any, Mapping
 
 import pandas as pd
-import requests
 
 from .base import MunicipalityAdapter, NORMALIZED_COLUMNS, utc_now
+from network_resilience import ResilientHTTPClient
 
 
 LICENCES_URL = (
@@ -42,10 +42,14 @@ class TorontoAdapter(MunicipalityAdapter):
     municipality = "Toronto"
     adapter_name = "toronto_ckan_business_licences_v1"
 
-    def fetch_normalized(self, snapshot_date: str) -> tuple[pd.DataFrame, dict[str, Any]]:
+    def fetch_normalized(
+        self, snapshot_date: str, network_settings: Mapping[str, Any]
+    ) -> tuple[pd.DataFrame, dict[str, Any]]:
         fetched_at = utc_now()
-        response = requests.get(LICENCES_URL, timeout=180, headers={"User-Agent": USER_AGENT})
-        response.raise_for_status()
+        client = ResilientHTTPClient(network_settings)
+        response = client.request(
+            "GET", LICENCES_URL, timeout=180, headers={"User-Agent": USER_AGENT}
+        )
         raw = pd.read_csv(io.BytesIO(response.content), dtype=str, keep_default_na=False, low_memory=False)
         required = {
             "Category",
@@ -110,6 +114,7 @@ class TorontoAdapter(MunicipalityAdapter):
             "source_rows": int(len(pd.read_csv(io.BytesIO(response.content), usecols=["Licence No."]))),
             "accepted_active_business_rows": int(len(frame)),
             "excluded_fields": ["Client Name", "Business Phone", "Business Phone Ext."],
+            "network_receipts": client.receipts,
         }
 
 

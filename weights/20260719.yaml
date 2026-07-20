@@ -1,5 +1,5 @@
 version: 20260719
-status: incumbent
+status: superseded_by_20260719_v7
 training_target: lead_created
 evidence_basis: priors_and_published_research_no_field_calibration
 scoring_families:

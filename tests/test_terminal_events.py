@@ -16,6 +16,7 @@ import pandas as pd
 from engine import load_config
 from terminal_events import TerminalEventStore, qualification_tier
 from terminal_app import create_server
+from terminal_schemas import validate_response
 
 
 class TerminalEventTests(unittest.TestCase):
@@ -242,6 +243,7 @@ class TerminalEventTests(unittest.TestCase):
                 },
             )
             self.assertEqual(checkin["event_type"], "checkin")
+            validate_response("event", checkin)
 
             note = post(
                 "/api/actions/note",
@@ -254,6 +256,7 @@ class TerminalEventTests(unittest.TestCase):
                 },
             )
             self.assertEqual(note["linked_osm_id"], "node/1")
+            validate_response("note", note)
 
             call = post(
                 "/api/actions/call",
@@ -265,9 +268,28 @@ class TerminalEventTests(unittest.TestCase):
                 },
             )
             self.assertEqual(call["outcome"], "callback")
+            validate_response("event", call)
             with urlopen(f"{base}/api/call-list?as_of=2026-07-20", timeout=3) as response:
                 call_list = json.load(response)
-            self.assertEqual(call_list[0]["osm_id"], "node/2")
+            self.assertEqual(call_list["records"][0]["osm_id"], "node/2")
+            self.assertEqual(call_list["total"], 2)
+            self.assertEqual(call_list["page"], 1)
+            validate_response("call_list", call_list)
+
+            with urlopen(f"{base}/api/notes?osm_id=node%2F1", timeout=3) as response:
+                notes = json.load(response)
+            self.assertEqual(notes["records"][0]["linked_osm_id"], "node/1")
+            validate_response("notes", notes)
+
+            with urlopen(f"{base}/api/manager?as_of=2026-07-19", timeout=3) as response:
+                manager = json.load(response)
+            self.assertIn("leaderboard", manager)
+            self.assertIn("coverage_matrix", manager)
+            validate_response("manager", manager)
+
+            sync = post("/api/actions/sync", {})
+            self.assertEqual(sync["status"], "UNAVAILABLE_NOT_CONFIGURED")
+            validate_response("sync", sync)
         finally:
             server.shutdown()
             server.server_close()

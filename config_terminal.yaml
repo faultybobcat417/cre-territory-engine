@@ -4,11 +4,23 @@ notes_path: "data/location_notes_v2.json"
 engine_config_path: "config_v5.yaml"
 representative: "East Territory Rep"
 
+observability:
+  log_path: "data/terminal_server.jsonl"
+
 field:
   checkin_max_distance_m: 500
   note_auto_link_m: 50
   checkin_outcomes: [visited, not_home, not_interested]
   note_tags: [gate/access, contact, hazard, opportunity, general]
+
+sheets:
+  enabled: false
+  spreadsheet_id: ""
+  access_token_env: "CRE_TERMINAL_SHEETS_TOKEN"
+  queue_path: "data/sheets_sync_queue.jsonl"
+  tabs: {events: "EVENTS", notes: "NOTES"}
+  retry: {maximum_attempts: 3, base_delay_seconds: 0.5}
+  circuit_breaker: {failure_threshold: 3, reset_seconds: 120}
 
 funnel:
   call_outcomes: [no_answer, gatekeeper, callback, dm_conversation, meeting_booked]
@@ -55,3 +67,29 @@ pagination:
 
 map:
   maximum_points: 5000
+  maximum_clusters: 900
+  base_geometry_path: "outputs/2026-07-19/territories.geojson"
+
+admin:
+  run_health_path: "outputs/2026-07-19/run_health.json"
+  engine_timeout_seconds: 900
+  editable_paths:
+    - representative
+    - field.checkin_max_distance_m
+    - field.note_auto_link_m
+    - p_close.intercept
+    - p_close.features.priority_score.weight
+    - p_close.features.confidence_score.weight
+    - p_close.features.lease_expiry_score.weight
+    - p_close.features.phone_present.weight
+    - p_close.features.bant_score.weight
+    - mandate_value_cad.buyer
+    - mandate_value_cad.seller
+    - mandate_value_cad.investor
+    - mandate_value_cad.leasing_landlord
+    - mandate_value_cad.leasing_tenant
+    - pagination.default_page_size
+    - map.maximum_points
+    - map.maximum_clusters
+    - sheets.enabled
+    - sheets.spreadsheet_id

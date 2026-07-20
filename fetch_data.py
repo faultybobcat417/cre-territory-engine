@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-import requests
+from network_resilience import ResilientHTTPClient
 
 
 MIRRORS = [
@@ -83,8 +83,15 @@ out center tags qt;
 """.strip()
 
 
-def post_overpass(url: str, query: str, timeout: int = 180) -> dict[str, Any]:
-    response = requests.post(
+def post_overpass(
+    url: str,
+    query: str,
+    timeout: int = 180,
+    *,
+    client: ResilientHTTPClient,
+) -> dict[str, Any]:
+    response = client.request(
+        "POST",
         url,
         data={"data": query},
         headers={"User-Agent": USER_AGENT},
@@ -272,7 +279,7 @@ def validate_snapshot(frame: pd.DataFrame) -> dict[str, Any]:
     }
 
 
-def optional_catalog_checks(session: requests.Session) -> list[str]:
+def optional_catalog_checks(client: ResilientHTTPClient) -> list[str]:
     sources = {
         "Mississauga ArcGIS open-data catalog": "https://data.mississauga.ca/api/feed/dcat-us/1.1.json",
         "Brampton ArcGIS open-data catalog": "https://geohub.brampton.ca/api/feed/dcat-us/1.1.json",
@@ -280,7 +287,9 @@ def optional_catalog_checks(session: requests.Session) -> list[str]:
     lines: list[str] = []
     for label, url in sources.items():
         try:
-            response = session.get(url, timeout=30, headers={"User-Agent": USER_AGENT})
+            response = client.request(
+                "GET", url, timeout=30, headers={"User-Agent": USER_AGENT}
+            )
             keywords = Counter()
             if response.ok:
                 lowered = response.text.lower()
@@ -295,9 +304,13 @@ def optional_catalog_checks(session: requests.Session) -> list[str]:
     return lines
 
 
-def fetch(municipalities: list[str], output_dir: Path) -> tuple[Path, dict[str, Any]]:
+def fetch(
+    municipalities: list[str],
+    output_dir: Path,
+    network_settings: dict[str, Any],
+) -> tuple[Path, dict[str, Any]]:
     output_dir.mkdir(parents=True, exist_ok=True)
-    session = requests.Session()
+    client = ResilientHTTPClient(network_settings)
     fetched_at = utc_now()
     log_path = output_dir / "source_log.md"
     if log_path.exists():
@@ -320,7 +333,9 @@ def fetch(municipalities: list[str], output_dir: Path) -> tuple[Path, dict[str, 
         mirror_failed = False
         for municipality in municipalities:
             try:
-                payload = post_overpass(mirror, query_for(municipality))
+                payload = post_overpass(
+                    mirror, query_for(municipality), client=client
+                )
                 parsed = parse_elements(payload, municipality, fetched_at)
                 all_rows.extend(parsed)
                 source_log.append(
@@ -359,7 +374,12 @@ def fetch(municipalities: list[str], output_dir: Path) -> tuple[Path, dict[str, 
         for municipality in municipalities:
             for road_mirror in MIRRORS:
                 try:
-                    road_payload = post_overpass(road_mirror, road_query_for(municipality), timeout=90)
+                    road_payload = post_overpass(
+                        road_mirror,
+                        road_query_for(municipality),
+                        timeout=90,
+                        client=client,
+                    )
                     road_rows = parse_roads(road_payload, municipality, fetched_at)
                     source_log.append(
                         f"- {utc_now()} | SUPPORTING | {road_mirror} | {municipality} roads | SUCCESS | {len(road_rows)} rows"
@@ -373,7 +393,7 @@ def fetch(municipalities: list[str], output_dir: Path) -> tuple[Path, dict[str, 
                     )
         break
 
-    source_log.extend(optional_catalog_checks(session))
+    source_log.extend(optional_catalog_checks(client))
     log_path.write_text("\n".join(source_log) + "\n", encoding="utf-8")
     if accepted is None:
         raise RuntimeError(
@@ -401,6 +421,7 @@ def fetch(municipalities: list[str], output_dir: Path) -> tuple[Path, dict[str, 
             "demo_path": str(demo_path),
             "road_rows": int(len(roads)),
             "fetched_at": fetched_at,
+            "network_receipts": client.receipts,
         }
     )
     (output_dir / "snapshot_receipt.json").write_text(
@@ -413,10 +434,15 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--municipality", action="append", dest="municipalities")
     parser.add_argument("--output-dir", type=Path, default=Path("data"))
+    parser.add_argument("--config", default="config.yaml")
     args = parser.parse_args()
     municipalities = args.municipalities or DEFAULT_MUNICIPALITIES
     try:
-        path, receipt = fetch(municipalities, args.output_dir)
+        from engine import load_config
+
+        path, receipt = fetch(
+            municipalities, args.output_dir, load_config(args.config)["network"]
+        )
     except Exception as exc:
         print(f"FATAL: {exc}", file=sys.stderr)
         return 1

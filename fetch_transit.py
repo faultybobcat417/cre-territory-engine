@@ -12,7 +12,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
-import requests
+from engine import load_config
+from network_resilience import ResilientHTTPClient
 
 
 SOURCES = [
@@ -43,9 +44,11 @@ def sha256(path: Path) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", default="config_v5.yaml")
     parser.add_argument("--date", default=datetime.now(timezone.utc).date().isoformat())
     parser.add_argument("--output", type=Path, default=Path("data/transit_stops_2026-07-19.csv"))
     args = parser.parse_args()
+    config = load_config(args.config)
     receipt_path = args.output.with_suffix(".receipt.json")
     if args.output.exists():
         if not receipt_path.exists():
@@ -55,15 +58,19 @@ def main() -> int:
             raise RuntimeError(f"immutable transit snapshot hash mismatch: {args.output}")
         print(json.dumps({**receipt, "status": "reused_verified_snapshot"}, indent=2, sort_keys=True))
         return 0
-    session = requests.Session()
+    client = ResilientHTTPClient(config["network"])
     rows = []
     attempts = []
     fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     for source in SOURCES:
         started = datetime.now(timezone.utc).isoformat(timespec="seconds")
         try:
-            response = session.get(source["url"], timeout=180, headers={"User-Agent": "CRE-Territory-Engine/5.0 GTFS client"})
-            response.raise_for_status()
+            response = client.request(
+                "GET",
+                source["url"],
+                timeout=180,
+                headers={"User-Agent": "CRE-Territory-Engine/5.0 GTFS client"},
+            )
             with zipfile.ZipFile(io.BytesIO(response.content)) as archive:
                 names = {name.casefold(): name for name in archive.namelist()}
                 stop_name = names.get("stops.txt") or next((actual for lower, actual in names.items() if lower.endswith("/stops.txt")), None)
@@ -123,6 +130,7 @@ def main() -> int:
         "rows": int(len(frame)),
         "rows_by_agency": {str(k): int(v) for k, v in frame["agency"].value_counts().sort_index().items()},
         "attempts": attempts,
+        "network_receipts": client.receipts,
     }
     receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(receipt, indent=2, sort_keys=True))

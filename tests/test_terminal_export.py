@@ -7,7 +7,7 @@ import unittest
 
 import pandas as pd
 
-from engine import build_terminal_candidate_export
+from engine import build_address_quality_report, build_terminal_candidate_export
 
 
 class TerminalExportTests(unittest.TestCase):
@@ -22,6 +22,7 @@ class TerminalExportTests(unittest.TestCase):
                 "municipality": "Mississauga",
                 "category": "office",
                 "recommended_engine": "leasing_landlord",
+                "engine_suppression_reason": "",
                 "priority_score": 60 + index,
                 "ranking_score": 100 + index,
                 "risk_adjusted_score": 200 + index,
@@ -39,7 +40,14 @@ class TerminalExportTests(unittest.TestCase):
                 "website": "",
                 "phone": "",
                 "source_url": f"https://www.openstreetmap.org/node/{index}",
+                "fetched_at": "2026-07-19T12:00:00+00:00",
+                "source_timestamp": "2026-07-19T12:00:00+00:00",
+                "source_reliability": 0.78,
+                "snapshot_age_days": 0.5,
+                "freshness_score": 0.99,
                 "municipal_source_url": "",
+                "municipal_fetched_at": "",
+                "municipal_source_modified_at": "",
                 "municipal_match": False,
                 "municipal_match_type": "none",
                 "municipal_record_id": "",
@@ -50,6 +58,14 @@ class TerminalExportTests(unittest.TestCase):
                 "lat": 43.5 + index / 100,
                 "lon": -79.6,
             }
+            for engine, probability in {
+                "buyer": 0.1,
+                "seller": 0.1,
+                "investor": 0.1,
+                "leasing_landlord": 0.6,
+                "leasing_tenant": 0.1,
+            }.items():
+                row[f"probability_{engine}"] = probability
             for family in ("fit", "intent", "reachability", "timing", "mandate_value", "cost"):
                 row[f"family_{family}"] = 0.5
                 row[f"contribution_{family}"] = -2.0 if family == "cost" else 10.0
@@ -73,6 +89,15 @@ class TerminalExportTests(unittest.TestCase):
         self.assertIn("lat", export)
         self.assertIn("lon", export)
         self.assertIn("address_quality", export)
+        self.assertIn("fetched_at", export)
+        self.assertIn("snapshot_age_days", export)
+        for engine in ("buyer", "seller", "investor", "leasing_landlord", "leasing_tenant"):
+            self.assertIn(f"probability_{engine}", export)
+
+        quality = build_address_quality_report(export, ["Mississauga", "Toronto"])
+        self.assertEqual(quality["municipality"].tolist(), ["Mississauga", "Toronto"])
+        self.assertEqual(quality.loc[quality["municipality"].eq("Mississauga"), "candidate_rows"].item(), 3)
+        self.assertEqual(quality.loc[quality["municipality"].eq("Toronto"), "candidate_rows"].item(), 0)
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ import pandas as pd
 from engine import FEEDBACK_COLUMNS, EngineError
 from feedback import append_feedback
 from operations import distance_km
+from terminal_sync import SheetsSyncQueue
 
 
 def qualification_tier(score: int, settings: Mapping[str, Any]) -> str:
@@ -81,11 +82,14 @@ class TerminalEventStore:
         self._by_id = {
             str(row["osm_id"]): row for _, row in self.candidates.iterrows()
         }
+        self._call_list_cache_key: tuple[bool, int, int, str] | None = None
+        self._call_list_cache: list[dict[str, Any]] = []
         field = settings.get("field", {})
         if float(field.get("checkin_max_distance_m", 0)) <= 0:
             raise EngineError("field.checkin_max_distance_m must be positive")
         if float(field.get("note_auto_link_m", 0)) <= 0:
             raise EngineError("field.note_auto_link_m must be positive")
+        self.sync = SheetsSyncQueue(settings["sheets"]) if settings.get("sheets") else None
 
     def _candidate(self, osm_id: str) -> pd.Series:
         try:
@@ -122,6 +126,9 @@ class TerminalEventStore:
             handle.write(serialized + "\n")
             handle.flush()
             os.fsync(handle.fileno())
+        if self.sync is not None:
+            tab_key = "notes" if event.get("event_type") == "location_note" else "events"
+            self.sync.enqueue(self.sync.tabs[tab_key], event)
         return event
 
     def _feedback_record(
@@ -428,6 +435,13 @@ class TerminalEventStore:
 
     def call_list(self, as_of_date: str) -> list[dict[str, Any]]:
         target = _parse_date(as_of_date, "as_of_date")
+        if self.events_path.exists():
+            stat = self.events_path.stat()
+            cache_key = (True, int(stat.st_mtime_ns), int(stat.st_size), target.isoformat())
+        else:
+            cache_key = (False, 0, 0, target.isoformat())
+        if cache_key == self._call_list_cache_key:
+            return [dict(row) for row in self._call_list_cache]
         callbacks: dict[str, date] = {}
         latest_bant: dict[str, tuple[int, str]] = {}
         for event in self.events():
@@ -441,35 +455,120 @@ class TerminalEventStore:
                     int(event.get("bant_score", 0)),
                     str(event.get("qualification_tier", "not_started")),
                 )
+        work = self.candidates[
+            self.candidates["phone"].astype(str).str.strip().ne("")
+        ][["osm_id", "name", "phone", "p_close"]].copy()
+        work["osm_id"] = work["osm_id"].astype(str)
+        callback_strings = {key: value.isoformat() for key, value in callbacks.items()}
+        work["callback_due"] = work["osm_id"].map(callback_strings).fillna("")
+        callback_dates = pd.to_datetime(work["callback_due"], errors="coerce")
+        work["callback_due_now"] = callback_dates.le(pd.Timestamp(target)).fillna(False)
+        work["bant_score"] = work["osm_id"].map(
+            {key: value[0] for key, value in latest_bant.items()}
+        ).fillna(0).astype(int)
+        work["qualification_tier"] = work["osm_id"].map(
+            {key: value[1] for key, value in latest_bant.items()}
+        ).fillna("not_started")
+        work["business_name"] = work["name"].astype(str)
+        work["phone"] = work["phone"].astype(str)
+        work["tel_uri"] = "tel:" + work["phone"].str.strip()
+        work["p_close"] = pd.to_numeric(work["p_close"], errors="coerce").fillna(0.0).round(8)
+        work["p_close_label"] = "HEURISTIC"
+        work["_due_sort"] = work["callback_due"].replace("", "9999-12-31")
+        work = work.sort_values(
+            ["callback_due_now", "_due_sort", "p_close", "osm_id"],
+            ascending=[False, True, False, True],
+            kind="mergesort",
+        )
+        columns = [
+            "osm_id",
+            "business_name",
+            "phone",
+            "tel_uri",
+            "p_close",
+            "p_close_label",
+            "callback_due",
+            "callback_due_now",
+            "bant_score",
+            "qualification_tier",
+        ]
+        rows = work[columns].to_dict(orient="records")
+        for row in rows:
+            if not row["callback_due"]:
+                row["callback_due"] = None
+            row["callback_due_now"] = bool(row["callback_due_now"])
+        self._call_list_cache_key = cache_key
+        self._call_list_cache = [dict(row) for row in rows]
+        return rows
+
+    def manager_view(self, as_of_date: str) -> dict[str, Any]:
+        """Aggregate an auditable live field/call view without counting quarantine."""
+
+        target = _parse_date(as_of_date, "as_of_date")
+        day_events = [
+            event
+            for event in self.events()
+            if str(event.get("recorded_at", ""))[:10] == target.isoformat()
+        ]
+        valid = [event for event in day_events if not _as_bool(event.get("quarantined", False))]
+        representatives = sorted(
+            {str(event.get("representative", "")).strip() for event in day_events}
+            - {""}
+        )
         rows: list[dict[str, Any]] = []
-        for _, candidate in self.candidates.iterrows():
-            if not str(candidate["phone"]).strip():
-                continue
-            osm_id = str(candidate["osm_id"])
-            due_date = callbacks.get(osm_id)
-            due_now = due_date is not None and due_date <= target
-            score, tier = latest_bant.get(osm_id, (0, "not_started"))
-            rows.append(
-                {
-                    "osm_id": osm_id,
-                    "business_name": str(candidate["name"]),
-                    "phone": str(candidate["phone"]),
-                    "tel_uri": f"tel:{str(candidate['phone']).strip()}",
-                    "p_close": round(float(candidate["p_close"]), 8),
-                    "p_close_label": "HEURISTIC",
-                    "callback_due": due_date.isoformat() if due_date else None,
-                    "callback_due_now": due_now,
-                    "bant_score": score,
-                    "qualification_tier": tier,
-                }
+        for representative in representatives:
+            events = [event for event in valid if event.get("representative") == representative]
+            timestamps = sorted(str(event.get("recorded_at", "")) for event in events)
+            elapsed_hours = 1.0
+            if len(timestamps) > 1:
+                start = datetime.fromisoformat(timestamps[0])
+                end = datetime.fromisoformat(timestamps[-1])
+                elapsed_hours = max(1.0, (end - start).total_seconds() / 3600.0)
+            appointments = sum(
+                event.get("outcome") == "meeting_booked" for event in events
             )
-        return sorted(
-            rows,
+            row = {
+                "representative": representative,
+                "call_attempts": sum(event.get("event_type") == "call" for event in events),
+                "connections": sum(
+                    event.get("outcome") in {"dm_conversation", "meeting_booked"}
+                    for event in events
+                ),
+                "qualified": sum(event.get("funnel_stage") == "qualified" for event in events),
+                "visits": sum(event.get("event_type") == "checkin" for event in events),
+                "appointments": appointments,
+                "sales_velocity_per_hour": round(appointments / elapsed_hours, 4),
+            }
+            rows.append(row)
+        leaderboard = sorted(
+            (dict(row) for row in rows),
             key=lambda row: (
-                not row["callback_due_now"],
-                row["callback_due"] or "9999-12-31",
-                -float(row["p_close"]),
-                row["osm_id"],
+                -int(row["appointments"]),
+                -int(row["qualified"]),
+                -int(row["connections"]),
+                -int(row["visits"]),
+                str(row["representative"]),
             ),
         )
-
+        contacted = {str(event.get("osm_id", "")) for event in valid if event.get("osm_id")}
+        coverage: list[dict[str, Any]] = []
+        for municipality, group in self.candidates.groupby("municipality", sort=True):
+            ids = set(group["osm_id"].astype(str))
+            covered = len(ids.intersection(contacted))
+            coverage.append(
+                {
+                    "municipality": str(municipality),
+                    "universe": int(len(group)),
+                    "contacted": int(covered),
+                    "coverage_rate": round(covered / len(group), 6) if len(group) else 0.0,
+                }
+            )
+        return {
+            "as_of": target.isoformat(),
+            "representatives": rows,
+            "leaderboard": leaderboard,
+            "review_queue": [
+                event for event in day_events if _as_bool(event.get("quarantined", False))
+            ],
+            "coverage_matrix": coverage,
+        }

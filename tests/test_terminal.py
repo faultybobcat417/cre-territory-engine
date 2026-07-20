@@ -6,15 +6,18 @@ from __future__ import annotations
 import json
 import tempfile
 import threading
+import time
 import unittest
 from pathlib import Path
 from urllib.parse import quote
+from urllib.error import HTTPError
 from urllib.request import urlopen
 
 import pandas as pd
 
 from terminal_service import TerminalService, heuristic_close_probability, load_terminal_config
 from terminal_app import create_server
+from terminal_schemas import validate_response
 
 
 class TerminalReadPathTests(unittest.TestCase):
@@ -22,6 +25,7 @@ class TerminalReadPathTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
         self.candidates_path = self.root / "terminal_candidates.csv"
+        self.log_path = self.root / "terminal_server.jsonl"
         rows = []
         for index, values in enumerate(
             [
@@ -62,7 +66,14 @@ class TerminalReadPathTests(unittest.TestCase):
                 "website": f"https://{name.split()[0].lower()}.example" if index != 4 else "",
                 "phone": phone,
                 "source_url": f"https://www.openstreetmap.org/node/{index}",
+                "fetched_at": "2026-07-19T12:00:00+00:00",
+                "source_timestamp": "2026-07-19T11:00:00+00:00",
+                "source_reliability": 0.78,
+                "snapshot_age_days": 0.5,
+                "freshness_score": 0.99,
                 "municipal_source_url": "https://example.gov/open-data",
+                "municipal_fetched_at": "2026-07-19T10:00:00+00:00",
+                "municipal_source_modified_at": "2026-07-18T18:00:00+00:00",
                 "municipal_match": index != 4,
                 "municipal_match_type": "building_permit_proximity" if index != 4 else "none",
                 "municipal_record_id": f"permit-{index}" if index != 4 else "",
@@ -118,6 +129,14 @@ class TerminalReadPathTests(unittest.TestCase):
                     "  maximum_page_size: 100",
                     "map:",
                     "  maximum_points: 5000",
+                    "  maximum_clusters: 100",
+                    f'  base_geometry_path: "{self.root / "territories.geojson"}"',
+                    "admin:",
+                    "  editable_paths: [pagination.default_page_size]",
+                    "  engine_timeout_seconds: 900",
+                    f'  run_health_path: "{self.root / "run_health.json"}"',
+                    "observability:",
+                    f'  log_path: "{self.log_path}"',
                 ]
             )
             + "\n",
@@ -157,6 +176,7 @@ class TerminalReadPathTests(unittest.TestCase):
         self.assertEqual(result["universe_total"], 4)
         self.assertEqual(result["filtered_total"], 2)
         self.assertEqual(len(result["records"]), 2)
+        self.assertEqual(result["facets"]["municipality"], ["Hamilton", "Mississauga", "Toronto"])
         self.assertGreaterEqual(result["records"][0]["p_close"], result["records"][1]["p_close"])
         for record in result["records"]:
             self.assertEqual(record["municipality"], "Toronto")
@@ -180,6 +200,9 @@ class TerminalReadPathTests(unittest.TestCase):
         self.assertEqual(dossier["expiry_timeline"]["date"], "2026-10-01")
         self.assertEqual(dossier["vacancy_context"]["status"], "UNAVAILABLE_NEUTRAL")
         self.assertIn("source_url", dossier["evidence"])
+        self.assertEqual(dossier["evidence"]["snapshot_age_days"], 0.5)
+        self.assertEqual(dossier["data_freshness"]["business_snapshot"], "MEASURED_SNAPSHOT")
+        self.assertEqual(dossier["data_freshness"]["municipal_snapshot"], "MEASURED_MATCH")
         self.assertIn("probable_bant", dossier["intel"])
         json.dumps(dossier)
 
@@ -190,6 +213,42 @@ class TerminalReadPathTests(unittest.TestCase):
         self.assertTrue(payload["truncated"])
         self.assertTrue(all(point["p_close_label"] == "HEURISTIC" for point in payload["points"]))
         self.assertTrue(all("lat" in point and "lon" in point for point in payload["points"]))
+
+        clustered = self.service.map_view(
+            bounds=(43.0, -80.0, 44.0, -79.0), zoom=9
+        )
+        self.assertEqual(clustered["matching_points"], 4)
+        self.assertEqual(sum(cluster["count"] for cluster in clustered["clusters"]), 4)
+        self.assertEqual(clustered["represented_points"], 4)
+        self.assertLessEqual(len(clustered["clusters"]), 100)
+
+    def test_admin_config_editor_validates_persists_and_reports_health_truthfully(self) -> None:
+        result = self.service.update_config({"pagination.default_page_size": 3})
+        self.assertEqual(result["updated"], ["pagination.default_page_size"])
+        self.assertEqual(self.service.config["pagination"]["default_page_size"], 3)
+        reloaded = load_terminal_config(self.config_path)
+        self.assertEqual(reloaded["pagination"]["default_page_size"], 3)
+        with self.assertRaisesRegex(ValueError, "not editable"):
+            self.service.update_config({"candidates_path": "/tmp/other.csv"})
+        admin = self.service.admin_status()
+        self.assertEqual(admin["run_health"]["status"], "UNAVAILABLE_NO_RUN_HEALTH")
+        self.assertEqual(admin["sheets"]["status"], "UNAVAILABLE_NOT_CONFIGURED")
+
+        release = threading.Event()
+
+        def finish_run() -> dict[str, object]:
+            release.wait(timeout=1)
+            return {"returncode": 0, "stdout_tail": "RUN COMPLETE", "stderr_tail": ""}
+
+        self.service._engine_runner = finish_run
+        started = self.service.start_engine_run()
+        self.assertEqual(started["status"], "RUNNING")
+        release.set()
+        deadline = time.monotonic() + 2
+        while self.service.admin_status()["engine_job"]["status"] == "RUNNING":
+            self.assertLess(time.monotonic(), deadline)
+            time.sleep(0.01)
+        self.assertEqual(self.service.admin_status()["engine_job"]["status"], "SUCCEEDED")
 
     def test_http_read_api_and_local_static_shell(self) -> None:
         server = create_server(self.service, host="127.0.0.1", port=0)
@@ -202,6 +261,20 @@ class TerminalReadPathTests(unittest.TestCase):
             self.assertEqual(health["status"], "ok")
             self.assertEqual(health["universe_rows"], 4)
             self.assertEqual(health["p_close_stage"], "HEURISTIC")
+            self.assertIn("representative", health)
+            self.assertIn("workflow", health)
+            validate_response("health", health)
+
+            with urlopen(f"{base}/api/config", timeout=3) as response:
+                config_view = json.load(response)
+            self.assertEqual(config_view["editable_paths"], ["pagination.default_page_size"])
+            validate_response("config", config_view)
+
+            with urlopen(f"{base}/api/admin", timeout=3) as response:
+                admin = json.load(response)
+            self.assertIn("run_health", admin)
+            self.assertIn("sheets", admin)
+            validate_response("admin", admin)
 
             with urlopen(
                 f"{base}/api/candidates?page=1&per_page=2&municipality=Toronto",
@@ -209,10 +282,19 @@ class TerminalReadPathTests(unittest.TestCase):
             ) as response:
                 table = json.load(response)
             self.assertEqual(table["filtered_total"], 2)
+            validate_response("candidates", table)
+
+            with self.assertRaises(HTTPError) as invalid_context:
+                urlopen(f"{base}/api/candidates?page=0", timeout=3)
+            invalid = json.loads(invalid_context.exception.read().decode("utf-8"))
+            self.assertEqual(invalid["error"]["code"], "invalid_request")
+            self.assertTrue(invalid["error"]["message"])
+            self.assertTrue(invalid["request_id"])
 
             with urlopen(f"{base}/api/dossier?osm_id={quote('node/1')}", timeout=3) as response:
                 dossier = json.load(response)
             self.assertEqual(dossier["osm_id"], "node/1")
+            validate_response("dossier", dossier)
 
             with urlopen(
                 f"{base}/api/map-points?south=43&west=-80&north=44&east=-79&limit=3",
@@ -220,6 +302,7 @@ class TerminalReadPathTests(unittest.TestCase):
             ) as response:
                 points = json.load(response)
             self.assertEqual(points["returned_points"], 3)
+            validate_response("map_points", points)
 
             with urlopen(base, timeout=3) as response:
                 index = response.read().decode("utf-8")
@@ -230,6 +313,9 @@ class TerminalReadPathTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
             thread.join(timeout=3)
+        logs = [json.loads(line) for line in self.log_path.read_text(encoding="utf-8").splitlines()]
+        self.assertGreaterEqual(len(logs), 1)
+        self.assertTrue(all({"timestamp", "request_id", "method", "path", "status"}.issubset(row) for row in logs))
 
 
 if __name__ == "__main__":

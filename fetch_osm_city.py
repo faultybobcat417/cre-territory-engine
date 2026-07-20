@@ -12,6 +12,8 @@ from pathlib import Path
 import pandas as pd
 
 from fetch_data import MIRRORS, parse_elements, post_overpass, query_for
+from engine import load_config
+from network_resilience import ResilientHTTPClient
 
 
 OSM_RELATIONS = {
@@ -53,9 +55,11 @@ out center tags meta qt;'''
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("municipality")
+    parser.add_argument("--config", default="config_v5.yaml")
     parser.add_argument("--date", default=datetime.now(timezone.utc).date().isoformat())
     parser.add_argument("--output-root", type=Path, default=Path("data/v5_osm"))
     args = parser.parse_args()
+    client = ResilientHTTPClient(load_config(args.config)["network"])
     fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     attempts = []
     accepted = None
@@ -63,7 +67,7 @@ def main() -> int:
     query = relation_query(args.municipality) if args.municipality in OSM_RELATIONS else query_for(args.municipality)
     for mirror in MIRRORS:
         try:
-            payload = post_overpass(mirror, query, timeout=180)
+            payload = post_overpass(mirror, query, timeout=180, client=client)
             frame = pd.DataFrame(parse_elements(payload, args.municipality, fetched_at))
             if not frame.empty:
                 frame = frame.drop_duplicates("osm_id").sort_values("osm_id").reset_index(drop=True)
@@ -97,6 +101,7 @@ def main() -> int:
         "snapshot_path": str(snapshot_path),
         "snapshot_sha256": hashlib.sha256(snapshot_path.read_bytes()).hexdigest(),
         "attempts": attempts,
+        "network_receipts": client.receipts,
     }
     receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(json.dumps(receipt, indent=2, sort_keys=True))

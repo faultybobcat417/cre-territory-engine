@@ -61,7 +61,15 @@ freshness:
     municipal_permit: 180
     municipal_licence: 365
 
+network:
+  maximum_attempts: 3
+  base_delay_seconds: 0.5
+  maximum_delay_seconds: 4.0
+  retry_status_codes: [408, 429, 500, 502, 503, 504]
+  circuit_breaker: {failure_threshold: 3, reset_seconds: 120}
+
 geography:
+  default_coverage_tier: 2
   density_radius_km: 1.5
   anchor_decay_km: 2.0
   road_decay_km: 1.2
@@ -116,11 +124,22 @@ scoring_families:
     normalized_travel_cost: 1.00
 
 engine_family_weights:
-  buyer: {fit: 0.18, intent: 0.25, reachability: 0.12, timing: 0.15, mandate_value: 0.30, cost: 0.18}
-  seller: {fit: 0.22, intent: 0.30, reachability: 0.10, timing: 0.18, mandate_value: 0.20, cost: 0.14}
-  investor: {fit: 0.20, intent: 0.21, reachability: 0.16, timing: 0.13, mandate_value: 0.30, cost: 0.16}
-  leasing_landlord: {fit: 0.25, intent: 0.22, reachability: 0.15, timing: 0.18, mandate_value: 0.20, cost: 0.14}
+  buyer: {fit: 0.20, intent: 0.30, reachability: 0.14, timing: 0.18, mandate_value: 0.18, cost: 0.18}
+  seller: {fit: 0.23, intent: 0.33, reachability: 0.10, timing: 0.18, mandate_value: 0.16, cost: 0.14}
+  investor: {fit: 0.23, intent: 0.25, reachability: 0.18, timing: 0.16, mandate_value: 0.18, cost: 0.16}
+  leasing_landlord: {fit: 0.27, intent: 0.24, reachability: 0.14, timing: 0.19, mandate_value: 0.16, cost: 0.14}
   leasing_tenant: {fit: 0.24, intent: 0.25, reachability: 0.20, timing: 0.17, mandate_value: 0.14, cost: 0.12}
+
+scoring_guardrails:
+  # Category mandate value is ASSUMED and constant within a category, so it may
+  # never receive more than this share of any engine's positive family weight.
+  max_mandate_value_weight: 0.18
+
+engine_eligibility:
+  chain_operator:
+    enabled: true
+    blocked_engines: [seller, investor]
+    reason_label: "CHAIN_OPERATOR_LOCAL_DISPOSITION_AUTHORITY_UNVERIFIED"
 
 market_change:
   recent_window_days: 90

@@ -43,7 +43,9 @@ def main() -> int:
     results = []
 
     for adapter in (TORONTO, HAMILTON):
-        result = adapter.run(run_date, Path("data/v5_municipal"))
+        result = adapter.run(
+            run_date, Path("data/v5_municipal"), network_settings=config["network"]
+        )
         results.append(
             {
                 "source": adapter.adapter_name,
@@ -57,7 +59,7 @@ def main() -> int:
     if verified_existing(transit_path):
         transit_status = "reused_verified_snapshot"
     else:
-        run([sys.executable, "fetch_transit.py", "--date", run_date, "--output", str(transit_path)])
+        run([sys.executable, "fetch_transit.py", "--config", args.config, "--date", run_date, "--output", str(transit_path)])
         transit_status = "accepted"
     results.append({"source": "official_gtfs", "status": transit_status, "snapshot": str(transit_path)})
 

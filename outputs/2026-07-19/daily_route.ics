@@ -31,45 +31,45 @@ SUMMARY:Fairview Medical Centre
 LOCATION:3355 Hurontario Street\, Mississauga\, ON
 END:VEVENT
 BEGIN:VEVENT
-UID:dcf956d504f339325e7b233c@cre-territory-engine.local
+UID:8274383b12f0738660c98374@cre-territory-engine.local
 DTSTART;TZID=America/Toronto:20260719T101900
 DTEND;TZID=America/Toronto:20260719T103700
+SUMMARY:Ameen’s Kitchen
+LOCATION:3085 Hurontario Street\, Mississauga\, ON
+END:VEVENT
+BEGIN:VEVENT
+UID:b31cae45013f58501e228014@cre-territory-engine.local
+DTSTART;TZID=America/Toronto:20260719T103700
+DTEND;TZID=America/Toronto:20260719T105500
 SUMMARY:Smile by Design
 LOCATION:3038 Hurontario Street\, Mississauga\, ON
 END:VEVENT
 BEGIN:VEVENT
-UID:76a4509357cded3f13779c5c@cre-territory-engine.local
-DTSTART;TZID=America/Toronto:20260719T104000
-DTEND;TZID=America/Toronto:20260719T105800
+UID:e4764ffb40f00fa8cd203f1f@cre-territory-engine.local
+DTSTART;TZID=America/Toronto:20260719T105800
+DTEND;TZID=America/Toronto:20260719T111600
 SUMMARY:Mississauga Hospital
 LOCATION:100 Queensway West\, Mississauga\, ON\, L5B 1B8
 END:VEVENT
 BEGIN:VEVENT
-UID:b158aa89969d4ed963338e3d@cre-territory-engine.local
-DTSTART;TZID=America/Toronto:20260719T110500
-DTEND;TZID=America/Toronto:20260719T112300
+UID:a362c4836210f80680aac4be@cre-territory-engine.local
+DTSTART;TZID=America/Toronto:20260719T112300
+DTEND;TZID=America/Toronto:20260719T114100
 SUMMARY:Eagle Tech Recycling
 LOCATION:3378 Mavis Road\, Mississauga\, ON\, L5C 1T8
 END:VEVENT
 BEGIN:VEVENT
-UID:fee525a5d52ae8f1e08a15c5@cre-territory-engine.local
-DTSTART;TZID=America/Toronto:20260719T112400
-DTEND;TZID=America/Toronto:20260719T114200
-SUMMARY:Henderson Machinery Moving Inc
-LOCATION:3446 Mavis Road\, Mississauga\, ON\, L5C 1T8
-END:VEVENT
-BEGIN:VEVENT
-UID:4732ecaf4fa7b94350732a2b@cre-territory-engine.local
+UID:959b25b4894c40866c66b976@cre-territory-engine.local
 DTSTART;TZID=America/Toronto:20260719T124500
 DTEND;TZID=America/Toronto:20260719T130300
-SUMMARY:大統華 T&T Supermarket
-LOCATION:715 Central Parkway West\, Mississauga\, ON\, L5B 4L1
-END:VEVENT
-BEGIN:VEVENT
-UID:752d5a4a83f4551e64664eed@cre-territory-engine.local
-DTSTART;TZID=America/Toronto:20260719T130300
-DTEND;TZID=America/Toronto:20260719T132100
 SUMMARY:Hero Tea
 LOCATION:Unit 212\, 719 Central Parkway West\, Mississauga\, ON\, L5B 4L1
+END:VEVENT
+BEGIN:VEVENT
+UID:01a09dca3fcec7f1e83d2b9a@cre-territory-engine.local
+DTSTART;TZID=America/Toronto:20260719T130500
+DTEND;TZID=America/Toronto:20260719T132300
+SUMMARY:Provincial Offences Office
+LOCATION:950 Burnhamthorpe Road West\, Mississauga\, ON
 END:VEVENT
 END:VCALENDAR

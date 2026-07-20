@@ -19,6 +19,8 @@ from branca.element import Element
 from sklearn.cluster import KMeans
 from sklearn.neighbors import BallTree
 
+from config_protocol import load_yaml_unique
+
 
 EARTH_RADIUS_KM = 6371.0088
 ENGINE_LABELS = {
@@ -94,6 +96,21 @@ FEEDBACK_COLUMNS = [
     "anomaly_reason",
     "evidence_status",
 ]
+CONFIG_ROOT_KEYS = {
+    "asset_classes", "category_priors", "confidence_bands", "confidence_weights",
+    "date", "day_planning", "engine_eligibility", "engine_family_weights",
+    "engine_signal_weights", "excluded_businesses", "excluded_industries",
+    "excluded_operational_status", "excluded_osm_ids", "feedback_learning",
+    "feedback_path", "flywheel", "freshness", "geography", "location_notes_path",
+    "market_change", "max_travel_radius_km", "minimum_confidence", "municipal_path",
+    "municipalities", "network", "number_of_recommendations", "opportunity_types",
+    "previous_snapshot_path", "previously_visited", "representative", "reps_path",
+    "require_complete_street_address", "risk_adjusted_ranking", "roads_path",
+    "roads_paths", "run_time_local", "sales_playbook", "scoring_families",
+    "scoring_guardrails", "scoring_weights", "seed", "selection_constraints",
+    "signal_engineering", "snapshot_path", "start_location", "transit_stops_path",
+    "update_log_path", "v5_signals", "vacancy_context_path", "validation_simulation",
+}
 
 
 class EngineError(RuntimeError):
@@ -122,7 +139,10 @@ class RunResult:
 
 def load_config(path: str | Path) -> dict[str, Any]:
     path = Path(path)
-    config = yaml.safe_load(path.read_text(encoding="utf-8"))
+    try:
+        config = load_yaml_unique(path)
+    except (OSError, yaml.YAMLError) as exc:
+        raise EngineError(f"could not load config {path}: {exc}") from exc
     if not isinstance(config, dict):
         raise EngineError("config file must contain a YAML mapping")
     extends = config.pop("extends", None)
@@ -140,18 +160,24 @@ def load_config(path: str | Path) -> dict[str, Any]:
             return result
 
         config = merge(base, config)
+    unknown = sorted(set(config).difference(CONFIG_ROOT_KEYS))
+    if unknown:
+        raise EngineError(f"unknown top-level config keys: {unknown}")
     required = {
         "date",
         "representative",
         "snapshot_path",
         "start_location",
         "municipalities",
+        "network",
         "max_travel_radius_km",
         "number_of_recommendations",
         "engine_signal_weights",
         "engine_family_weights",
         "scoring_families",
         "scoring_weights",
+        "scoring_guardrails",
+        "engine_eligibility",
         "signal_engineering",
         "selection_constraints",
         "day_planning",
@@ -163,6 +189,17 @@ def load_config(path: str | Path) -> dict[str, Any]:
         raise EngineError(f"config is missing required keys: {missing}")
     if int(config["number_of_recommendations"]) != 10:
         raise EngineError("this assignment build requires number_of_recommendations: 10")
+    network = config["network"]
+    if set(network) != {
+        "maximum_attempts",
+        "base_delay_seconds",
+        "maximum_delay_seconds",
+        "retry_status_codes",
+        "circuit_breaker",
+    }:
+        raise EngineError("network must define retry, backoff, status, and circuit-breaker controls")
+    if int(network["maximum_attempts"]) < 1:
+        raise EngineError("network.maximum_attempts must be positive")
     engines = set(ENGINE_LABELS)
     if set(config["engine_signal_weights"]) != engines:
         raise EngineError(f"engine_signal_weights must define exactly {sorted(engines)}")
@@ -183,6 +220,31 @@ def load_config(path: str | Path) -> dict[str, Any]:
         positive = sum(float(value) for family, value in weights.items() if family != "cost")
         if abs(positive - 1.0) > 1e-8:
             raise EngineError(f"positive family weights for {engine} must sum to 1.0")
+    maximum_mandate = float(config["scoring_guardrails"].get("max_mandate_value_weight", -1))
+    if not 0.0 < maximum_mandate <= 1.0:
+        raise EngineError("scoring_guardrails.max_mandate_value_weight must be in (0, 1]")
+    excessive = sorted(
+        engine
+        for engine, weights in config["engine_family_weights"].items()
+        if float(weights["mandate_value"]) > maximum_mandate + 1e-12
+    )
+    if excessive:
+        raise EngineError(f"mandate_value weight exceeds the configured cap for: {excessive}")
+    eligibility = config["engine_eligibility"]
+    if set(eligibility) != {"chain_operator"}:
+        raise EngineError("engine_eligibility must define exactly chain_operator")
+    chain_controls = eligibility["chain_operator"]
+    if set(chain_controls) != {"enabled", "blocked_engines", "reason_label"}:
+        raise EngineError(
+            "engine_eligibility.chain_operator must define enabled, blocked_engines, and reason_label"
+        )
+    blocked_engines = list(chain_controls["blocked_engines"])
+    if not blocked_engines or len(blocked_engines) != len(set(blocked_engines)):
+        raise EngineError("chain_operator.blocked_engines must be a non-empty unique list")
+    if not set(blocked_engines).issubset(engines):
+        raise EngineError("chain_operator.blocked_engines contains an unknown engine")
+    if not str(chain_controls["reason_label"]).strip():
+        raise EngineError("chain_operator.reason_label cannot be blank")
     expected_score_controls = {
         "priority_scale",
         "agreement_margin_weight",
@@ -336,6 +398,8 @@ def add_municipal_signals(
         "municipal_record_id": "",
         "municipal_description": "",
         "municipal_event_date": "",
+        "municipal_fetched_at": "",
+        "municipal_source_modified_at": "",
         "municipal_distance_km": np.nan,
         "permit_count_recent": 0,
         "permit_count_baseline": 0,
@@ -393,6 +457,10 @@ def add_municipal_signals(
             frame.at[index, "municipal_record_id"] = str(record["municipal_id"])
             frame.at[index, "municipal_description"] = str(record.get("description", ""))
             frame.at[index, "municipal_event_date"] = str(record.get("event_date", ""))
+            frame.at[index, "municipal_fetched_at"] = str(record.get("fetched_at", ""))
+            frame.at[index, "municipal_source_modified_at"] = str(
+                record.get("source_modified_at", "")
+            )
 
     permits = municipal[municipal["record_type"].eq("building_permit")].copy()
     permits = permits[
@@ -451,6 +519,10 @@ def add_municipal_signals(
             frame.at[index, "municipal_record_id"] = str(newest["municipal_id"])
             frame.at[index, "municipal_description"] = str(newest.get("description", ""))
             frame.at[index, "municipal_event_date"] = newest["_event_time"].date().isoformat()
+            frame.at[index, "municipal_fetched_at"] = str(newest.get("fetched_at", ""))
+            frame.at[index, "municipal_source_modified_at"] = str(
+                newest.get("source_modified_at", "")
+            )
             frame.at[index, "municipal_distance_km"] = float(newest["_distance_km"])
             frame.at[index, "permit_count_recent"] = recent_count
             frame.at[index, "permit_count_baseline"] = baseline_count
@@ -758,7 +830,25 @@ def score_candidates(
     ]
     if not engines:
         raise EngineError("opportunity_types does not enable any scoring engine")
-    scores = np.column_stack([score_matrix[key] for key in engines])
+    raw_scores = np.column_stack([score_matrix[key] for key in engines])
+    scores = raw_scores.copy()
+    chain_controls = config["engine_eligibility"]["chain_operator"]
+    chain_mask = frame.get("chain_flag", pd.Series(False, index=frame.index)).map(
+        lambda value: bool(value) if isinstance(value, (bool, np.bool_)) else str(value).strip().casefold() in {"true", "1", "yes"}
+    ).to_numpy(dtype=bool)
+    blocked_enabled = [
+        engine for engine in chain_controls["blocked_engines"] if engine in engines
+    ]
+    suppression_applied = (
+        bool(chain_controls["enabled"]) and bool(blocked_enabled) and chain_mask.any()
+    )
+    if suppression_applied:
+        if not set(engines).difference(blocked_enabled):
+            raise EngineError(
+                "enabled opportunity types leave chain operators with no eligible engine"
+            )
+        for engine in blocked_enabled:
+            scores[chain_mask, engines.index(engine)] = -np.inf
     best_index = np.argmax(scores, axis=1)
     ordered = np.sort(scores, axis=1)
     best = ordered[:, -1]
@@ -770,6 +860,11 @@ def score_candidates(
 
     work = frame.copy()
     work["recommended_engine"] = np.array(engines, dtype=object)[best_index]
+    work["engine_suppression_reason"] = np.where(
+        chain_mask & suppression_applied,
+        str(chain_controls["reason_label"]),
+        "",
+    )
     work["opportunity_type"] = work["recommended_engine"].map(ENGINE_LABELS)
     work["priority_score"] = best
     work["p_need"] = np.choose(best_index, [family_matrix[key]["intent"] for key in engines])
@@ -1343,17 +1438,65 @@ def build_terminal_candidate_export(
         "confidence_band", "eligible_for_daily_selection", "lat", "lon", "lease_expiry_date",
         "lease_expiry_score", "transit_distance_km", "transit_access_score",
         "vacancy_context_status", "vacancy_context_score", "chain_flag", "chain_basis",
-        "website", "phone", "source_url", "municipal_source_url", "municipal_match",
+        "website", "phone", "source_url", "fetched_at", "source_timestamp",
+        "source_reliability", "snapshot_age_days", "freshness_score",
+        "municipal_source_url", "municipal_match",
         "municipal_match_type", "municipal_record_id", "municipal_event_date",
+        "municipal_fetched_at", "municipal_source_modified_at",
         "local_business_count", "local_density_score", "corridor_access_score",
         "competitive_saturation_proxy", "permit_count_recent", "permit_count_baseline",
         "permit_rate_ratio", "market_change_score", "market_change_flag", "p_need", "p_reach",
         "mandate_value_index",
+        "engine_suppression_reason",
     ]
+    stable_columns.extend(f"probability_{engine}" for engine in ENGINE_LABELS)
     for family in families:
         stable_columns.extend([f"family_{family}", f"contribution_{family}"])
     columns = [column for column in stable_columns if column in export.columns]
     return export.sort_values(["rank", "osm_id"], kind="mergesort")[columns].reset_index(drop=True)
+
+
+def build_address_quality_report(
+    candidates: pd.DataFrame, municipalities: list[str]
+) -> pd.DataFrame:
+    """Report address completeness for every configured city, including zeroes."""
+
+    work = candidates.copy()
+    quality = work.get("address_quality", pd.Series("", index=work.index)).astype(str).str.casefold()
+    address = work.get("full_address", pd.Series("", index=work.index)).astype(str).str.strip()
+    work["_complete"] = quality.str.startswith("complete")
+    work["_missing"] = address.eq("")
+    work["_partial"] = ~(work["_complete"] | work["_missing"])
+    fetched = pd.to_datetime(
+        work.get("fetched_at", pd.Series("", index=work.index)), utc=True, errors="coerce"
+    )
+    work["_fetched"] = fetched
+    grouped = work.groupby("municipality", sort=True).agg(
+        candidate_rows=("osm_id", "size"),
+        complete_address_rows=("_complete", "sum"),
+        partial_address_rows=("_partial", "sum"),
+        missing_address_rows=("_missing", "sum"),
+        oldest_source_fetch=("_fetched", "min"),
+        newest_source_fetch=("_fetched", "max"),
+    )
+    grouped = grouped.reindex([str(value) for value in municipalities])
+    for column in (
+        "candidate_rows",
+        "complete_address_rows",
+        "partial_address_rows",
+        "missing_address_rows",
+    ):
+        grouped[column] = grouped[column].fillna(0).astype(int)
+    grouped["complete_address_rate"] = np.where(
+        grouped["candidate_rows"].gt(0),
+        grouped["complete_address_rows"] / grouped["candidate_rows"],
+        0.0,
+    ).round(6)
+    for column in ("oldest_source_fetch", "newest_source_fetch"):
+        grouped[column] = grouped[column].map(
+            lambda value: "" if pd.isna(value) else value.isoformat()
+        )
+    return grouped.reset_index(names="municipality")
 
 
 def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool = True) -> RunResult:
@@ -1412,9 +1555,26 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
 
     route_lookup = routed.set_index("osm_id")["route_position"].to_dict()
     eligible_ids = set(scored["osm_id"].astype(str))
-    tier_lookup = {"Mississauga": 1, "Brampton": 1, "Toronto": 1, "Hamilton": 1, "Vaughan": 1, "Markham": 1, "Niagara Falls": 3, "Barrie": 3, "Peterborough": 3}
+    default_coverage_tier = int(config["geography"]["default_coverage_tier"])
+    tier_lookup = {
+        str(municipality): int(
+            pd.to_numeric(
+                group.get(
+                    "coverage_tier",
+                    pd.Series(default_coverage_tier, index=group.index),
+                ),
+                errors="coerce",
+            )
+            .fillna(default_coverage_tier)
+            .min()
+        )
+        for municipality, group in universe_scored.groupby("municipality", sort=True)
+    }
     terminal_candidate_export = build_terminal_candidate_export(
         universe_scored, routed, eligible_ids, tier_lookup
+    )
+    address_quality_report = build_address_quality_report(
+        terminal_candidate_export, list(config["municipalities"])
     )
     candidate_columns = [
         "rank", "IN_ROUTE", "route_position", "osm_id", "name", "full_address", "municipality",
@@ -1561,6 +1721,9 @@ def execute_engine(config_path: str | Path = "config.yaml", write_outputs: bool 
         candidate_export.to_csv(output_dir / "candidates.csv", index=False, lineterminator="\n")
         terminal_candidate_export.to_csv(
             output_dir / "terminal_candidates.csv", index=False, lineterminator="\n"
+        )
+        address_quality_report.to_csv(
+            output_dir / "address_quality_report.csv", index=False, lineterminator="\n"
         )
         intel.to_csv(output_dir / "intel.csv", index=False, lineterminator="\n")
         expiry_dataset.to_csv(output_dir / "lease_expiries.csv", index=False, lineterminator="\n")

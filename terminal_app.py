@@ -5,12 +5,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import mimetypes
 import secrets
 import threading
 import time
 import webbrowser
-from datetime import date
+from datetime import date, datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -45,6 +46,29 @@ class TerminalHTTPServer(ThreadingHTTPServer):
         self.static_root = static_root.resolve()
         self.started_monotonic = time.monotonic()
         self.csrf_token = secrets.token_urlsafe(32)
+        self.log_lock = threading.Lock()
+        raw_log = str(service.config.get("observability", {}).get("log_path", "")).strip()
+        if raw_log:
+            path = Path(raw_log)
+            if not path.is_absolute():
+                base = getattr(service, "config_path", PROJECT_ROOT / "config_terminal.yaml")
+                path = (Path(base).resolve().parent / path).resolve()
+            self.log_path: Path | None = path
+        else:
+            self.log_path = None
+
+    def log_event(self, payload: dict[str, Any]) -> None:
+        if self.log_path is None:
+            return
+        event = {
+            "timestamp": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+            **payload,
+        }
+        serialized = json.dumps(event, sort_keys=True, ensure_ascii=False, allow_nan=False)
+        with self.log_lock:
+            self.log_path.parent.mkdir(parents=True, exist_ok=True)
+            with self.log_path.open("a", encoding="utf-8") as handle:
+                handle.write(serialized + "\n")
 
 
 class TerminalRequestHandler(BaseHTTPRequestHandler):
@@ -52,7 +76,39 @@ class TerminalRequestHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     def log_message(self, format: str, *args: Any) -> None:
-        return
+        try:
+            status = int(args[1])
+        except (IndexError, TypeError, ValueError):
+            status = 0
+        self.server.log_event(
+            {
+                "event": "request",
+                "request_id": self._request_identifier(),
+                "method": self.command,
+                "path": urlsplit(self.path).path,
+                "status": status,
+                "client": self.client_address[0],
+            }
+        )
+
+    def _request_identifier(self) -> str:
+        if not hasattr(self, "_request_id"):
+            self._request_id = secrets.token_hex(8)
+        return self._request_id
+
+    def _error(
+        self,
+        code: str,
+        message: str,
+        status: HTTPStatus,
+        detail: str | None = None,
+    ) -> None:
+        error: dict[str, Any] = {"code": code, "message": message}
+        if detail:
+            error["detail"] = detail
+        self._json(
+            {"error": error, "request_id": self._request_identifier()}, status
+        )
 
     def _security_headers(self) -> None:
         self.send_header("X-Content-Type-Options", "nosniff")
@@ -62,7 +118,7 @@ class TerminalRequestHandler(BaseHTTPRequestHandler):
             "Content-Security-Policy",
             "default-src 'self'; script-src 'self'; style-src 'self'; "
             "img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; "
-            "frame-ancestors 'none'",
+            "frame-ancestors 'none'; form-action 'self'",
         )
 
     def _json(self, payload: Any, status: HTTPStatus = HTTPStatus.OK) -> None:
@@ -79,7 +135,7 @@ class TerminalRequestHandler(BaseHTTPRequestHandler):
 
     def _file(self, path: Path, cache: bool = True) -> None:
         if not path.is_file():
-            self._json({"error": "not_found"}, HTTPStatus.NOT_FOUND)
+            self._error("not_found", "resource not found", HTTPStatus.NOT_FOUND)
             return
         body = path.read_bytes()
         mime = mimetypes.guess_type(path.name)[0] or "application/octet-stream"
@@ -101,6 +157,34 @@ class TerminalRequestHandler(BaseHTTPRequestHandler):
                         "status": "ok",
                         "universe_rows": int(len(self.server.service.candidates)),
                         "p_close_stage": self.server.service.config["p_close"]["stage_label"],
+                        "representative": str(
+                            self.server.service.config.get("representative", "")
+                        ),
+                        "workflow": {
+                            "checkin_outcomes": list(
+                                self.server.service.config.get("field", {}).get(
+                                    "checkin_outcomes", []
+                                )
+                            ),
+                            "note_tags": list(
+                                self.server.service.config.get("field", {}).get(
+                                    "note_tags", []
+                                )
+                            ),
+                            "note_auto_link_m": self.server.service.config.get(
+                                "field", {}
+                            ).get("note_auto_link_m"),
+                            "call_outcomes": list(
+                                self.server.service.config.get("funnel", {}).get(
+                                    "call_outcomes", []
+                                )
+                            ),
+                            "bant_thresholds": dict(
+                                self.server.service.config.get("funnel", {}).get(
+                                    "bant_thresholds", {}
+                                )
+                            ),
+                        },
                         "uptime_seconds": round(
                             time.monotonic() - self.server.started_monotonic, 3
                         ),
@@ -108,6 +192,18 @@ class TerminalRequestHandler(BaseHTTPRequestHandler):
                         "csrf_token": self.server.csrf_token,
                     }
                 )
+                return
+            if parsed.path == "/api/config":
+                view = getattr(self.server.service, "config_view", None)
+                if view is None:
+                    raise EngineError("Terminal config editor is not configured")
+                self._json(view())
+                return
+            if parsed.path == "/api/admin":
+                status = getattr(self.server.service, "admin_status", None)
+                if status is None:
+                    raise EngineError("Terminal admin status is not configured")
+                self._json(status())
                 return
             if parsed.path == "/api/call-list":
                 call_list = getattr(self.server.service, "call_list", None)
@@ -120,7 +216,38 @@ class TerminalRequestHandler(BaseHTTPRequestHandler):
                     result = store.call_list(_one(query, "as_of", date.today().isoformat()))
                 if result is None:
                     raise EngineError("Terminal event store is not configured")
-                self._json(result)
+                page = int(_one(query, "page", "1"))
+                per_page = int(_one(query, "per_page", "100"))
+                if page < 1 or not 1 <= per_page <= 250:
+                    raise ValueError("call-list page must be positive and per_page must be 1 to 250")
+                total = len(result)
+                start = (page - 1) * per_page
+                self._json(
+                    {
+                        "total": total,
+                        "due_total": sum(bool(row.get("callback_due_now")) for row in result),
+                        "page": page,
+                        "per_page": per_page,
+                        "pages": math.ceil(total / per_page) if total else 0,
+                        "records": result[start : start + per_page],
+                    }
+                )
+                return
+            if parsed.path == "/api/notes":
+                store = getattr(self.server.service, "event_store", None)
+                if store is None:
+                    raise EngineError("Terminal event store is not configured")
+                osm_id = _one(query, "osm_id")
+                records = store.note_history(osm_id=osm_id or None)
+                self._json({"total": len(records), "records": records})
+                return
+            if parsed.path == "/api/manager":
+                store = getattr(self.server.service, "event_store", None)
+                if store is None:
+                    raise EngineError("Terminal event store is not configured")
+                self._json(
+                    store.manager_view(_one(query, "as_of", date.today().isoformat()))
+                )
                 return
             if parsed.path == "/api/candidates":
                 filters: dict[str, Any] = {}
@@ -179,6 +306,43 @@ class TerminalRequestHandler(BaseHTTPRequestHandler):
                     )
                 )
                 return
+            if parsed.path == "/api/map-view":
+                bounds = tuple(
+                    float(_one(query, key)) for key in ("south", "west", "north", "east")
+                )
+                self._json(
+                    self.server.service.map_view(
+                        bounds,
+                        zoom=int(_one(query, "zoom", "9")),
+                    )
+                )
+                return
+            if parsed.path == "/api/base-geometry":
+                raw_path = str(self.server.service.config.get("map", {}).get("base_geometry_path", "")).strip()
+                if not raw_path:
+                    self._json(
+                        {
+                            "type": "FeatureCollection",
+                            "features": [],
+                            "status": "UNAVAILABLE_NOT_CONFIGURED",
+                        }
+                    )
+                    return
+                geometry_path = Path(raw_path)
+                if not geometry_path.is_absolute():
+                    geometry_path = (self.server.service.config_path.parent / geometry_path).resolve()
+                if not geometry_path.is_file():
+                    self._json(
+                        {
+                            "type": "FeatureCollection",
+                            "features": [],
+                            "status": "UNAVAILABLE_SNAPSHOT_MISSING",
+                            "path": str(geometry_path),
+                        }
+                    )
+                    return
+                self._file(geometry_path, cache=False)
+                return
             if parsed.path in {"/", "/index.html"}:
                 self._file(self.server.static_root / "index.html", cache=False)
                 return
@@ -186,7 +350,7 @@ class TerminalRequestHandler(BaseHTTPRequestHandler):
                 filename = parsed.path.removeprefix("/static/")
                 if "/" in filename or "\\" in filename or filename.startswith("."):
                     raise ValueError("invalid static asset path")
-                self._file(self.server.static_root / filename)
+                self._file(self.server.static_root / filename, cache=False)
                 return
             asset_map = {
                 "/assets/leaflet.js": ASSET_ROOT / "leaflet.js",
@@ -195,22 +359,25 @@ class TerminalRequestHandler(BaseHTTPRequestHandler):
             if parsed.path in asset_map:
                 self._file(asset_map[parsed.path])
                 return
-            self._json({"error": "not_found"}, HTTPStatus.NOT_FOUND)
+            self._error("not_found", "resource not found", HTTPStatus.NOT_FOUND)
         except (ValueError, KeyError, EngineError) as exc:
-            self._json(
-                {"error": "invalid_request", "detail": str(exc)}, HTTPStatus.BAD_REQUEST
+            self._error(
+                "invalid_request", "request validation failed", HTTPStatus.BAD_REQUEST, str(exc)
             )
         except (BrokenPipeError, ConnectionResetError):
             return
         except Exception:
-            self._json(
-                {"error": "internal_error", "detail": "request failed; inspect local server log"},
+            self._error(
+                "internal_error",
+                "request failed; inspect local server log",
                 HTTPStatus.INTERNAL_SERVER_ERROR,
             )
 
     def do_POST(self) -> None:  # noqa: N802 - stdlib handler contract
         if self.headers.get("X-CSRF-Token", "") != self.server.csrf_token:
-            self._json({"error": "csrf_rejected"}, HTTPStatus.FORBIDDEN)
+            self._error(
+                "csrf_rejected", "valid CSRF token required", HTTPStatus.FORBIDDEN
+            )
             return
         try:
             length = int(self.headers.get("Content-Length", "0"))
@@ -250,17 +417,43 @@ class TerminalRequestHandler(BaseHTTPRequestHandler):
                     callback_due=str(payload.get("callback_due", "")),
                     bant=payload.get("bant"),
                 )
+            elif path == "/api/actions/sync":
+                sync = getattr(store, "sync", None)
+                result = (
+                    sync.flush()
+                    if sync is not None
+                    else {
+                        "status": "UNAVAILABLE_NOT_CONFIGURED",
+                        "queued": 0,
+                        "flushed": 0,
+                        "remaining": 0,
+                    }
+                )
+            elif path == "/api/actions/config":
+                update = getattr(self.server.service, "update_config", None)
+                if update is None:
+                    raise EngineError("Terminal config editor is not configured")
+                changes = payload.get("changes")
+                if not isinstance(changes, dict):
+                    raise ValueError("changes must be an object")
+                result = update(changes)
+            elif path == "/api/actions/run-engine":
+                start = getattr(self.server.service, "start_engine_run", None)
+                if start is None:
+                    raise EngineError("Terminal engine runner is not configured")
+                result = start()
             else:
-                self._json({"error": "not_found"}, HTTPStatus.NOT_FOUND)
+                self._error("not_found", "action endpoint not found", HTTPStatus.NOT_FOUND)
                 return
             self._json(result, HTTPStatus.CREATED)
         except (ValueError, TypeError, KeyError, EngineError) as exc:
-            self._json(
-                {"error": "invalid_request", "detail": str(exc)}, HTTPStatus.BAD_REQUEST
+            self._error(
+                "invalid_request", "action validation failed", HTTPStatus.BAD_REQUEST, str(exc)
             )
         except Exception:
-            self._json(
-                {"error": "internal_error", "detail": "action failed; inspect local server log"},
+            self._error(
+                "internal_error",
+                "action failed; inspect local server log",
                 HTTPStatus.INTERNAL_SERVER_ERROR,
             )
 

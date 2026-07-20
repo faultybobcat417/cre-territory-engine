@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Mapping
 
 import pandas as pd
-import requests
 
 from .base import MunicipalityAdapter, NORMALIZED_COLUMNS, utc_now
+from network_resilience import ResilientHTTPClient
 
 
 LAYER_URL = (
@@ -47,23 +47,28 @@ class HamiltonAdapter(MunicipalityAdapter):
     municipality = "Hamilton"
     adapter_name = "hamilton_arcgis_building_permits_v1"
 
-    def fetch_normalized(self, snapshot_date: str) -> tuple[pd.DataFrame, dict[str, Any]]:
+    def fetch_normalized(
+        self, snapshot_date: str, network_settings: Mapping[str, Any]
+    ) -> tuple[pd.DataFrame, dict[str, Any]]:
         fetched_at = utc_now()
-        metadata = requests.get(LAYER_URL, params={"f": "json"}, timeout=60, headers={"User-Agent": USER_AGENT})
-        metadata.raise_for_status()
+        client = ResilientHTTPClient(network_settings)
+        metadata = client.request(
+            "GET", LAYER_URL, params={"f": "json"}, timeout=60, headers={"User-Agent": USER_AGENT}
+        )
         meta = metadata.json()
-        object_ids_response = requests.get(
+        object_ids_response = client.request(
+            "GET",
             f"{LAYER_URL}/query",
             params={"f": "json", "where": "1=1", "returnIdsOnly": "true"},
             timeout=90,
             headers={"User-Agent": USER_AGENT},
         )
-        object_ids_response.raise_for_status()
         object_ids = sorted(object_ids_response.json().get("objectIds") or [])
         features: list[dict[str, Any]] = []
         page_size = min(int(meta.get("maxRecordCount") or 2000), 2000)
         for offset in range(0, len(object_ids), page_size):
-            response = requests.post(
+            response = client.request(
+                "POST",
                 f"{LAYER_URL}/query",
                 data={
                     "f": "json",
@@ -74,7 +79,6 @@ class HamiltonAdapter(MunicipalityAdapter):
                 timeout=120,
                 headers={"User-Agent": USER_AGENT},
             )
-            response.raise_for_status()
             payload = response.json()
             if "error" in payload:
                 raise RuntimeError(f"Hamilton ArcGIS query error: {payload['error']}")
@@ -135,6 +139,7 @@ class HamiltonAdapter(MunicipalityAdapter):
             "accepted_rows": len(rows),
             "excluded_fields": [],
             "latest_issued_date": max((row["event_date"] for row in rows), default=""),
+            "network_receipts": client.receipts,
         }
 
 
